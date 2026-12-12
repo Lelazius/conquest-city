@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>CONQUEST CITY — Prototype V0.1</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+ integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+:root{--bg:#0b1220;--panel:#111c2d;--panel2:#172438;--line:#26364d;--text:#f4f7fb;--muted:#9aabc1;--blue:#2788f5;--red:#ef5350;--green:#21b77a;--gold:#eab64d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:#101827;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.brand{font-weight:900;letter-spacing:1.2px;font-size:18px}.brand span{color:#55a5ff}.level{font-size:12px;color:var(--muted)}
+main{max-width:760px;margin:auto;padding:12px 12px 100px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px}
+.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:19px}
+#map{height:48vh;min-height:320px;border-radius:16px;border:1px solid var(--line);overflow:hidden;background:#dbe4ed}
+.mapnote{font-size:11px;color:var(--muted);margin:7px 3px 12px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+button,.button{border:0;border-radius:11px;padding:12px 14px;font-weight:750;font-size:14px;background:var(--blue);color:white;cursor:pointer}
+button.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.panel{margin-top:10px}.panel h2{font-size:15px;margin:0 0 8px}
+.muted{color:var(--muted);font-size:12px;line-height:1.45}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{display:inline-block;border-radius:99px;padding:4px 8px;font-size:11px;font-weight:800;background:#24344a;color:#cbd8e8}
+.pill.green{background:#123d32;color:#80e4bd}.pill.red{background:#4a2428;color:#ffaaaa}.pill.gold{background:#493b1e;color:#ffe0a0}
+#missionBox{display:none}.mission-title{font-size:19px;font-weight:850;margin:5px 0}
+input[type=file]{width:100%;margin:10px 0;color:var(--muted)}
+#preview{max-width:100%;max-height:180px;border-radius:10px;display:none;margin:8px auto}
+#status{margin-top:8px;min-height:18px;font-size:12px;color:var(--muted)}
+.progress{height:7px;background:#25344a;border-radius:20px;overflow:hidden;margin-top:8px}.progress div{height:100%;background:var(--blue);width:0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#101827;border-top:1px solid var(--line);padding:9px 10px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;z-index:1000}
+nav button{background:transparent;color:var(--muted);padding:7px 9px;font-size:11px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#415064;margin-top:8px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+#toast{position:fixed;top:calc(70px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#20334c;color:white;border:1px solid #45617f;padding:10px 14px;border-radius:10px;z-index:2000;display:none;font-size:13px;max-width:90%;text-align:center}
+.leaflet-container{font:12px system-ui}.leaflet-control-attribution{font-size:9px!important}
+@media(min-width:650px){#map{height:520px}.stats{max-width:500px}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="brand">CONQUEST <span>CITY</span></div><div class="level">PROTO V0.1 · HAGUENAU</div></div>
+ <div class="pill gold">MODE TEST</div>
+</header>
+<main>
+ <div class="stats">
+  <div class="stat"><small>EXPÉRIENCE</small><strong id="xp">0 XP</strong></div>
+  <div class="stat"><small>TERRITOIRES</small><strong id="owned">0</strong></div>
+  <div class="stat"><small>NIVEAU</small><strong id="level">1</strong></div>
+ </div>
+ <div id="map"></div>
+ <div class="mapnote">Carte OpenStreetMap · Grille de jeu indicative de 100 × 100 m. Touchez une cellule pour la sélectionner.</div>
+ <div class="legend">
+  <span><i class="dot" style="background:#9aa5b1"></i>Neutre</span>
+  <span><i class="dot" style="background:#2788f5"></i>À toi</span>
+  <span><i class="dot" style="background:#ef5350"></i>Adversaire (démo)</span>
+ </div>
+ <div class="actions">
+  <button id="locate">◎ Ma position GPS</button>
+  <button class="secondary" id="demo">Mode démonstration</button>
+ </div>
+ <section class="panel">
+  <div class="row"><h2>Territoire sélectionné</h2><span class="pill" id="cellStatus">Aucune sélection</span></div>
+  <div id="cellInfo" class="muted">Sélectionnez une cellule sur la carte pour consulter ses informations et lancer une mission.</div>
+  <div class="actions" style="margin-bottom:0">
+   <button id="startMission" disabled>Conquérir cette zone</button>
+   <button id="closeMission" class="secondary" disabled>Annuler</button>
+  </div>
+ </section>
+ <section class="panel" id="missionBox">
+  <div class="row"><h2>Mission photographique</h2><span class="pill gold">OBJECTIF</span></div>
+  <div class="mission-title" id="missionName">Photographier un banc public</div>
+  <div class="muted" id="missionDesc">Prenez une photo récente de l'élément demandé, depuis un espace accessible au public.</div>
+  <input id="photo" type="file" accept="image/*" capture="environment">
+  <img id="preview" alt="Aperçu de la photo">
+  <div class="muted">Prototype : la validation IA n'est pas encore connectée. Le bouton de test simule une validation après ajout d'une photo.</div>
+  <div class="actions">
+   <button id="submitCapture" disabled>Valider en mode test</button>
+   <button id="cancelCapture" class="secondary">Annuler</button>
+  </div>
+  <div id="status"></div>
+ </section>
+ <section class="panel">
+  <div class="row"><h2>Mon activité</h2><span class="pill green">Local</span></div>
+  <div class="muted" id="activity">Aucune conquête pour le moment.</div>
+ </section>
+ <section class="panel">
+  <h2>Règles de cette démo</h2>
+  <div class="muted">• Une photo est requise pour simuler une conquête.<br>• Une zone conquise est protégée 6 heures dans cette démo.<br>• Les données sont enregistrées uniquement sur cet appareil.<br>• Pas encore de comptes, clans en ligne, validation IA ni synchronisation entre joueurs.<br>• Ne pénétrez jamais dans une propriété privée et ne prenez aucun risque pour jouer.</div>
+ </section>
+</main>
+<nav>
+ <button onclick="scrollTo({top:0,behavior:'smooth'})">🗺️ Carte</button>
+ <button onclick="document.querySelector('#missionBox').scrollIntoView({behavior:'smooth'})">📸 Mission</button>
+ <button onclick="document.querySelector('#activity').scrollIntoView({behavior:'smooth'})">🏆 Activité</button>
+</nav>
+<div id="toast"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+ integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+(() => {
+const STORAGE='conquest_city_v01';
+const missions=[
+ ['Photographier un banc public','Repérez un banc visible depuis un espace public.'],
+ ['Photographier un arbre','Photographiez un arbre entier ou une partie clairement identifiable.'],
+ ['Photographier une fenêtre','Choisissez une fenêtre visible depuis la rue, sans entrer sur une propriété privée.'],
+ ['Photographier un panneau public','Photographiez un panneau de signalisation ou d’information public.'],
+ ['Photographier une forme circulaire','Trouvez un élément circulaire dans l’espace public.'],
+ ['Photographier un objet jaune','Repérez un objet jaune visible depuis un espace public.'],
+ ['Photographier une façade','Photographiez une façade de bâtiment depuis l’espace public.'],
+ ['Photographier du mobilier urbain','Trouvez un élément de mobilier urbain accessible au public.']
+];
+const defaultState={xp:0,owned:{},history:[],lastMission:-1};
+let state;try{state={...defaultState,...JSON.parse(localStorage.getItem(STORAGE)||'{}')}}catch(e){state={...defaultState}}
+let map,grid=[],selected=null,playerPos=null,mission=null,demoMode=false;
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(STORAGE,JSON.stringify(state));renderStats()}
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2600)}
+function renderStats(){$('xp').textContent=state.xp+' XP';$('owned').textContent=Object.keys(state.owned).length;$('level').textContent=1+Math.floor(state.xp/500)}
+function initMap(){
+ if(!window.L){$('map').innerHTML='Carte indisponible : vérifiez votre connexion internet.';return}
+ map=L.map('map',{zoomControl:true}).setView([48.8156,7.7904],16);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
+ makeGrid(48.8156,7.7904);
+}
+function cellId(ix,iy){return 'HAG-'+ix+'-'+iy}
+function makeGrid(lat,lon){
+ grid.forEach(c=>map.removeLayer(c.layer));grid=[];
+ // Grille locale stable, ancrée sur un point fixe de Haguenau.
+ // Pour un déploiement national, remplacer cette approximation par des cellules Lambert-93 calculées côté serveur.
+ const anchorLat=48.8156,anchorLon=7.7904;
+ const latStep=100/111320,lonStep=100/(111320*Math.cos(anchorLat*Math.PI/180));
+ const baseX=Math.floor((lon-anchorLon)/lonStep),baseY=Math.floor((lat-anchorLat)/latStep);
+ for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){
+  const x=baseX+dx,y=baseY+dy;
+  const south=anchorLat+(y*latStep),west=anchorLon+(x*lonStep);
+  const id=cellId(x,y);
+  const status=state.owned[id]?'owned':((x===2&&y===-1)||(x===-2&&y===2)?'enemy':'neutral');
+  const bounds=[[south,west],[south+latStep,west+lonStep]];
+  const color=status==='owned'?'#2788f5':status==='enemy'?'#ef5350':'#929eaa';
+  const layer=L.rectangle(bounds,{color,weight:1,fillColor:color,fillOpacity:.36}).addTo(map);
+  const c={id,ix:x,iy:y,center:[south+latStep/2,west+lonStep/2],bounds,status,layer};
+  layer.on('click',()=>selectCell(c));grid.push(c);
+ }
+}
+function selectCell(c){
+ selected=c;
+ const owned=!!state.owned[c.id],protectedUntil=owned?state.owned[c.id].protectedUntil:0;
+ $('cellStatus').textContent=owned?'À toi':c.status==='enemy'?'Adversaire':'Neutre';
+ $('cellInfo').innerHTML='<b>'+c.id+'</b><br>'+ (owned?'Tu possèdes cette cellule.':c.status==='enemy'?'Territoire adverse de démonstration.':'Cellule neutre disponible.')+
+  (protectedUntil>Date.now()?'<br>Protection restante : '+Math.ceil((protectedUntil-Date.now())/3600000)+' h':'')+
+  '<br>Dimensions : 100 × 100 mètres.';
+ $('startMission').disabled=owned&&protectedUntil>Date.now();
+ $('closeMission').disabled=false;
+}
+function startMission(){
+ if(!selected)return;
+ if(state.owned[selected.id]&&state.owned[selected.id].protectedUntil>Date.now()){toast('Cette zone est encore protégée.');return}
+ let idx=Math.floor(Math.random()*missions.length);
+ if(idx===state.lastMission)idx=(idx+1)%missions.length;
+ state.lastMission=idx;save();mission=missions[idx];
+ $('missionName').textContent=mission[0];$('missionDesc').textContent=mission[1];
+ $('photo').value='';$('preview').style.display='none';$('submitCapture').disabled=true;$('status').textContent='';
+ $('missionBox').style.display='block';$('missionBox').scrollIntoView({behavior:'smooth'});
+}
+$('photo').addEventListener('change',e=>{
+ const file=e.target.files[0];if(!file)return;
+ if(!file.type.startsWith('image/')){toast('Choisissez une image.');return}
+ const url=URL.createObjectURL(file);$('preview').src=url;$('preview').style.display='block';$('submitCapture').disabled=false;
+});
+function insideCell(lat,lon,c){
+ return lat>=c.bounds[0][0]&&lat<=c.bounds[1][0]&&lon>=c.bounds[0][1]&&lon<=c.bounds[1][1];
+}
+async function submit(){
+ if(!selected||!$('photo').files.length)return;
+ if(!demoMode){
+  if(!navigator.geolocation){toast('GPS indisponible. Activez le mode démonstration.');return}
+  navigator.geolocation.getCurrentPosition(pos=>{
+   const lat=pos.coords.latitude,lon=pos.coords.longitude;
+   if(pos.coords.accuracy>60){toast('GPS trop imprécis. Réessayez à ciel dégagé.');return}
+   if(!insideCell(lat,lon,selected)){toast('Vous devez être dans la cellule sélectionnée pour la conquérir.');return}
+   award();
+  },()=>toast('Position non disponible. Autorisez la localisation ou utilisez la démo.'),{enableHighAccuracy:true,timeout:12000,maximumAge:0});
+ } else award();
+}
+function award(){
+ const id=selected.id,wasEnemy=selected.status==='enemy';
+ state.owned[id]={owner:'player',capturedAt:Date.now(),protectedUntil:Date.now()+6*3600000};
+ const xp=wasEnemy?150:100;state.xp+=xp;
+ state.history.unshift({id,xp,time:new Date().toLocaleString('fr-FR')});
+ save();$('activity').textContent='Dernière conquête : '+id+' · +'+xp+' XP · '+state.history[0].time;
+ selected.status='owned';selected.layer.setStyle({color:'#2788f5',fillColor:'#2788f5'});
+ selectCell(selected);$('missionBox').style.display='none';toast('Territoire conquis ! +'+xp+' XP');
+}
+$('startMission').onclick=startMission;
+$('submitCapture').onclick=submit;
+$('cancelCapture').onclick=()=>{$('missionBox').style.display='none';mission=null};
+$('closeMission').onclick=()=>{selected=null;$('cellInfo').textContent='Sélectionnez une cellule sur la carte.';$('cellStatus').textContent='Aucune sélection';$('startMission').disabled=true;$('closeMission').disabled=true};
+$('demo').onclick=()=>{demoMode=true;toast('Mode démonstration activé : conquêtes simulées.')};
+$('locate').onclick=()=>{
+ if(!navigator.geolocation){toast('GPS non disponible sur ce navigateur.');return}
+ navigator.geolocation.getCurrentPosition(pos=>{
+  const {latitude,longitude,accuracy}=pos.coords;playerPos=[latitude,longitude];
+  map.setView(playerPos,17);L.circleMarker(playerPos,{radius:8,color:'#fff',weight:3,fillColor:'#1677ee',fillOpacity:1}).addTo(map).bindPopup('Votre position approximative').openPopup();
+  makeGrid(latitude,longitude);demoMode=false;
+  toast('Position obtenue (précision ±'+Math.round(accuracy)+' m).');
+ },err=>toast('Localisation refusée ou indisponible. Vérifiez les réglages Safari.'),{enableHighAccuracy:true,timeout:12000,maximumAge:0});
+};
+renderStats();initMap();
+})();
+</script>
+</body>
+</html>
