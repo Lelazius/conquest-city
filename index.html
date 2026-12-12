@@ -8,7 +8,7 @@
 </style>
 </head>
 <body>
-<header><div><div class="brand">CONQUEST <span>CITY</span></div><div class="sub">V0.4.5 · CONQUÊTE GÉOGRAPHIQUE</div></div><div class="tag">BÊTA GPS</div></header>
+<header><div><div class="brand">CONQUEST <span>CITY</span></div><div class="sub">V0.4.6 · CONQUÊTE GÉOGRAPHIQUE</div></div><div class="tag">BÊTA GPS</div></header>
 <main>
 <div class="stats"><div class="stat"><small>EXPÉRIENCE</small><strong id="xp">0 XP</strong></div><div class="stat"><small>TERRITOIRES</small><strong id="count">0</strong></div><div class="stat"><small>NIVEAU</small><strong id="level">1</strong></div></div>
 <div class="mapwrap"><div id="map"></div><div class="loading" id="loading">Génération des territoires depuis OpenStreetMap…<br>Patiente quelques secondes.</div></div>
@@ -18,7 +18,7 @@
 <section class="panel" id="selectedPanel"><h2>Territoire sélectionné</h2><div class="muted" id="selectionText">Appuie sur un îlot de la carte pour afficher ses informations et lancer une mission photo.</div><div id="selectionDetails" class="hidden"><div class="territory" id="territoryName"></div><div class="muted" id="territoryMeta"></div><button class="btn gold" id="startMission" style="width:100%;margin-top:12px">📸 Démarrer la mission photo</button></div></section>
 <section class="panel hidden" id="missionPanel"><h2>📸 Mission de conquête</h2><div class="pill">OBJECTIF PHOTO</div><div class="territory" id="missionTarget"></div><p class="muted">Prends une photo sur place pour valider ton objectif. La photo sert de preuve dans cette version bêta ; la validation est locale et n'est pas contrôlée par un serveur.</p><input class="mission-photo" id="photo" type="file" accept="image/*" capture="environment"><img id="preview" class="preview"><button class="btn primary" id="claim" style="width:100%;margin-top:12px" disabled>Valider la photo et conquérir</button></section>
 <section class="panel" id="activityPanel"><h2>🏆 Activité</h2><div id="activityList" class="muted">Aucune conquête pour le moment.</div></section>
-<div class="notice">Bêta V0.4.5 : les territoires sont calculés à partir des rues disponibles autour de ta position. La progression est enregistrée sur cet appareil et ce navigateur.</div>
+<div class="notice">Bêta V0.4.6 : les territoires sont calculés à partir des rues disponibles autour de ta position. La progression est enregistrée sur cet appareil et ce navigateur.</div>
 </main>
 <nav class="tabs"><button class="active" data-tab="map">🗺️ Carte</button><button data-tab="mission">📸 Mission</button><button data-tab="activity">🏆 Activité</button></nav>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
@@ -74,7 +74,40 @@ async function getRoads(lat,lon){
   }
   throw Error('Les services OpenStreetMap sont momentanément indisponibles. '+errors.slice(0,3).join(' · '));
 }
-async function generate(){showLoading(true);$('mapnote').textContent='Recherche des rues OpenStreetMap (plusieurs serveurs et zones de recherche)…';try{let data=await getRoads(center[0],center[1]);let lines=[];for(const el of data.elements||[]){if(!el.geometry||el.geometry.length<2)continue;let coords=el.geometry.map(p=>[p.lon,p.lat]);try{lines.push(turf.lineString(coords))}catch(e){}}if(lines.length<3)throw Error('Seulement '+lines.length+' rues récupérées. Le service OpenStreetMap est peut-être temporairement limité. Réessaie dans une minute.');let polygons=turf.polygonize(turf.featureCollection(lines));let found=[];for(const f of polygons.features){try{let area=turf.area(f);if(area<450||area>26000)continue;let c=turf.centroid(f).geometry.coordinates;let dist=turf.distance(turf.point(c),turf.point([center[1],center[0]]),{units:'kilometers'});if(dist>2.2)continue;let id='osm-'+Math.round(c[0]*100000)+'-'+Math.round(c[1]*100000);found.push({id,feature:f,area})}catch(e){}}let unique=new Map(found.map(x=>[x.id,x]));territories=[...unique.values()].slice(0,350);if(!territories.length)throw Error('Les rues ont été récupérées, mais aucun îlot fermé n’a pu être identifié. Déplace légèrement la carte vers un quartier avec davantage de rues et réessaie.');draw();$('mapnote').textContent=territories.length+' territoires géographiques détectés à partir des rues OpenStreetMap. Appuie sur un îlot pour le sélectionner.';}catch(e){$('mapnote').textContent='Impossible de générer les îlots : '+(e.message||'erreur réseau')+'. Vérifie ta connexion puis réessaie.';}finally{showLoading(false);setTimeout(()=>map.invalidateSize(),150)}}
+async function generate(){showLoading(true);$('mapnote').textContent='Recherche des rues OpenStreetMap (plusieurs serveurs et zones de recherche)…';try{let data=await getRoads(center[0],center[1]);let lines=[];for(const el of data.elements||[]){if(!el.geometry||el.geometry.length<2)continue;let coords=el.geometry.map(p=>[p.lon,p.lat]);try{lines.push(turf.lineString(coords))}catch(e){}}if(lines.length<3)throw Error('Seulement '+lines.length+' rues récupérées. Le service OpenStreetMap est peut-être temporairement limité. Réessaie dans une minute.');// Nettoyage des tracés OSM : coordonnées répétées et segments trop courts.
+let cleaned=[];
+for(const feature of lines){
+  try{
+    const coords=feature.geometry.coordinates;
+    const compact=[];
+    for(const point of coords){
+      const snapped=[Math.round(point[0]*1e7)/1e7,Math.round(point[1]*1e7)/1e7];
+      const prev=compact[compact.length-1];
+      if(!prev||prev[0]!==snapped[0]||prev[1]!==snapped[1])compact.push(snapped);
+    }
+    if(compact.length>=2)cleaned.push(turf.lineString(compact));
+  }catch(e){}
+}
+if(cleaned.length<3)throw Error('Pas assez de segments routiers valides pour former des îlots.');
+// polygonize peut rencontrer un circuit OSM incomplet. On isole alors
+// progressivement le groupe fautif au lieu de faire échouer toute la carte.
+function safePolygonize(items,depth=0){
+  if(items.length<3)return [];
+  try{
+    const result=turf.polygonize(turf.featureCollection(items));
+    return (result.features||[]).filter(f=>{
+      const ring=f.geometry&&f.geometry.coordinates&&f.geometry.coordinates[0];
+      return ring&&ring.length>=4;
+    });
+  }catch(err){
+    if(depth>=7||items.length<=4)return [];
+    const middle=Math.floor(items.length/2);
+    return safePolygonize(items.slice(0,middle),depth+1)
+      .concat(safePolygonize(items.slice(middle),depth+1));
+  }
+}
+let polygons={features:safePolygonize(cleaned)};
+let found=[];for(const f of polygons.features){try{let area=turf.area(f);if(area<450||area>26000)continue;let c=turf.centroid(f).geometry.coordinates;let dist=turf.distance(turf.point(c),turf.point([center[1],center[0]]),{units:'kilometers'});if(dist>2.2)continue;let id='osm-'+Math.round(c[0]*100000)+'-'+Math.round(c[1]*100000);found.push({id,feature:f,area})}catch(e){}}let unique=new Map(found.map(x=>[x.id,x]));territories=[...unique.values()].slice(0,350);if(!territories.length)throw Error('Les rues ont été récupérées, mais aucun îlot fermé n’a pu être identifié. Déplace légèrement la carte vers un quartier avec davantage de rues et réessaie.');draw();$('mapnote').textContent=territories.length+' territoires géographiques détectés à partir des rues OpenStreetMap. Appuie sur un îlot pour le sélectionner.';}catch(e){$('mapnote').textContent='Impossible de générer les îlots : '+(e.message||'erreur réseau')+'. Vérifie ta connexion puis réessaie.';}finally{showLoading(false);setTimeout(()=>map.invalidateSize(),150)}}
 $('gps').onclick=()=>{if(!navigator.geolocation){$('mapnote').textContent='La géolocalisation n’est pas disponible dans ce navigateur.';return} $('gps').textContent='Localisation…';navigator.geolocation.getCurrentPosition(pos=>{me=[pos.coords.latitude,pos.coords.longitude];center=me;map.setView(center,17);if(window.meMarker)map.removeLayer(window.meMarker);window.meMarker=L.circleMarker(center,{radius:9,color:'#fff',weight:3,fillColor:'#2785f5',fillOpacity:1}).addTo(map).bindPopup('Ta position GPS · précision ±'+Math.round(pos.coords.accuracy)+' m').openPopup();$('gps').textContent='◎ Ma position GPS';$('mapnote').textContent='Position GPS obtenue avec une précision d’environ '+Math.round(pos.coords.accuracy)+' m. Génère les territoires autour de toi.';},err=>{$('gps').textContent='◎ Ma position GPS';$('mapnote').textContent='Localisation refusée ou indisponible. Autorise la position dans les réglages du navigateur.'},{enableHighAccuracy:true,timeout:15000,maximumAge:10000})};
 $('load').onclick=generate;
 $('startMission').onclick=()=>{if(!selected)return;$('missionPanel').classList.remove('hidden');$('missionTarget').textContent='Territoire '+selected.id.slice(-5)+' · '+Math.round(selected.area)+' m²';$('photo').value='';$('preview').style.display='none';$('claim').disabled=true;document.querySelector('[data-tab="mission"]').click();$('missionPanel').scrollIntoView({behavior:'smooth',block:'start'})};
