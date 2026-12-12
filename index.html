@@ -8,7 +8,7 @@
 </style>
 </head>
 <body>
-<header><div><div class="brand">CONQUEST <span>CITY</span></div><div class="sub">V0.4.2 · CONQUÊTE GÉOGRAPHIQUE</div></div><div class="tag">BÊTA GPS</div></header>
+<header><div><div class="brand">CONQUEST <span>CITY</span></div><div class="sub">V0.4.3 · CONQUÊTE GÉOGRAPHIQUE</div></div><div class="tag">BÊTA GPS</div></header>
 <main>
 <div class="stats"><div class="stat"><small>EXPÉRIENCE</small><strong id="xp">0 XP</strong></div><div class="stat"><small>TERRITOIRES</small><strong id="count">0</strong></div><div class="stat"><small>NIVEAU</small><strong id="level">1</strong></div></div>
 <div class="mapwrap"><div id="map"></div><div class="loading" id="loading">Génération des territoires depuis OpenStreetMap…<br>Patiente quelques secondes.</div></div>
@@ -32,33 +32,49 @@ function draw(){layerGroup.clearLayers();territories.forEach(t=>{let l=L.geoJSON
 function selectTerritory(t){selected=t;$('selectionText').classList.add('hidden');$('selectionDetails').classList.remove('hidden');$('territoryName').textContent='Îlot urbain '+t.id.slice(-5);$('territoryMeta').textContent='Surface estimée : '+Math.round(t.area)+' m² · '+((state.owned||[]).includes(t.id)?'Déjà conquis':'Territoire neutre');$('startMission').disabled=(state.owned||[]).includes(t.id);$('startMission').textContent=(state.owned||[]).includes(t.id)?'✓ Territoire déjà conquis':'📸 Démarrer la mission photo';let b=L.geoJSON(t.feature).getBounds();if(b.isValid())map.fitBounds(b,{padding:[35,35],maxZoom:18});}
 function showLoading(v){$('loading').style.display=v?'flex':'none'}
 async function getRoads(lat,lon){
- const servers=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
- let lastError=null;
- for(const radius of [.018,.035]){
-  const south=lat-radius,west=lon-radius*1.35,north=lat+radius,east=lon+radius*1.35;
-  const q=`[out:json][timeout:50];(way[highway](${south},${west},${north},${east}););out geom;`;
-  for(const url of servers){
-   try{
-    const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),55000);
-    let response;
-    try{response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(q),signal:controller.signal})}
-    finally{clearTimeout(timer)}
-    if(!response.ok)throw Error('HTTP '+response.status+' depuis '+new URL(url).hostname);
-    const raw=await response.text();
-    let json;
-    try {
-      json=JSON.parse(raw);
-    } catch(parseError) {
-      const preview=String(raw||'').replace(/\\s+/g,' ').slice(0,100);
-      throw Error('Réponse non JSON depuis '+new URL(url).hostname+(preview?' : '+preview:' (réponse vide)'));
+  const servers=[
+    'https://overpass-api.de/api/interpreter',
+    'https://maps.vk.com/osm/tools/overpass/api/',
+    'https://overpass.private.coffee/api/interpreter'
+  ];
+  const errors=[];
+  for(const radius of [.012,.025]){
+    const south=lat-radius,west=lon-radius*1.35,north=lat+radius,east=lon+radius*1.35;
+    const q=`[out:json][timeout:35];way[highway](${south},${west},${north},${east});out geom;`;
+    for(const base of servers){
+      const host=new URL(base).hostname;
+      try{
+        const controller=new AbortController();
+        const timer=setTimeout(()=>controller.abort(),42000);
+        let response;
+        try{
+          const url=base+(base.includes('?')?'&':'?')+'data='+encodeURIComponent(q);
+          response=await fetch(url,{
+            method:'GET',
+            headers:{'Accept':'application/json'},
+            mode:'cors',
+            cache:'no-store',
+            signal:controller.signal
+          });
+        }finally{clearTimeout(timer)}
+        if(!response.ok)throw Error('HTTP '+response.status);
+        const type=(response.headers.get('content-type')||'').toLowerCase();
+        const raw=await response.text();
+        let json;
+        try{json=JSON.parse(raw)}
+        catch(parseError){
+          const hint=raw.replace(/\s+/g,' ').slice(0,75);
+          throw Error('réponse HTML/texte'+(type?' ('+type+')':'')+(hint?' : '+hint:''));
+        }
+        if(json&&Array.isArray(json.elements)&&json.elements.length)return json;
+        if(json&&json.remark)throw Error(String(json.remark).slice(0,110));
+        throw Error('aucune rue dans la zone');
+      }catch(err){
+        errors.push(host+' : '+(err.name==='AbortError'?'délai dépassé':(err.message||'erreur réseau')));
+      }
     }
-    if(json && Array.isArray(json.elements) && json.elements.length)return json;
-    if(json && json.remark)throw Error('OpenStreetMap : '+String(json.remark).slice(0,140));
-    lastError=Error('Aucune rue renvoyée par '+new URL(url).hostname);
-   }catch(err){lastError=err}
   }
- }
- throw lastError||Error('Les serveurs cartographiques sont momentanément indisponibles. Réessaie dans quelques instants.');
+  throw Error('Aucun serveur cartographique disponible. '+errors.join(' | '));
 }
 async function generate(){showLoading(true);$('mapnote').textContent='Recherche des rues OpenStreetMap (plusieurs serveurs et zones de recherche)…';try{let data=await getRoads(center[0],center[1]);let lines=[];for(const el of data.elements||[]){if(!el.geometry||el.geometry.length<2)continue;let coords=el.geometry.map(p=>[p.lon,p.lat]);try{lines.push(turf.lineString(coords))}catch(e){}}if(lines.length<3)throw Error('Seulement '+lines.length+' rues récupérées. Le service OpenStreetMap est peut-être temporairement limité. Réessaie dans une minute.');let polygons=turf.polygonize(turf.featureCollection(lines));let found=[];for(const f of polygons.features){try{let area=turf.area(f);if(area<450||area>26000)continue;let c=turf.centroid(f).geometry.coordinates;let dist=turf.distance(turf.point(c),turf.point([center[1],center[0]]),{units:'kilometers'});if(dist>2.2)continue;let id='osm-'+Math.round(c[0]*100000)+'-'+Math.round(c[1]*100000);found.push({id,feature:f,area})}catch(e){}}let unique=new Map(found.map(x=>[x.id,x]));territories=[...unique.values()].slice(0,350);if(!territories.length)throw Error('Les rues ont été récupérées, mais aucun îlot fermé n’a pu être identifié. Déplace légèrement la carte vers un quartier avec davantage de rues et réessaie.');draw();$('mapnote').textContent=territories.length+' territoires géographiques détectés à partir des rues OpenStreetMap. Appuie sur un îlot pour le sélectionner.';}catch(e){$('mapnote').textContent='Impossible de générer les îlots : '+(e.message||'erreur réseau')+'. Vérifie ta connexion puis réessaie.';}finally{showLoading(false);setTimeout(()=>map.invalidateSize(),150)}}
 $('gps').onclick=()=>{if(!navigator.geolocation){$('mapnote').textContent='La géolocalisation n’est pas disponible dans ce navigateur.';return} $('gps').textContent='Localisation…';navigator.geolocation.getCurrentPosition(pos=>{me=[pos.coords.latitude,pos.coords.longitude];center=me;map.setView(center,17);if(window.meMarker)map.removeLayer(window.meMarker);window.meMarker=L.circleMarker(center,{radius:9,color:'#fff',weight:3,fillColor:'#2785f5',fillOpacity:1}).addTo(map).bindPopup('Ta position GPS · précision ±'+Math.round(pos.coords.accuracy)+' m').openPopup();$('gps').textContent='◎ Ma position GPS';$('mapnote').textContent='Position GPS obtenue avec une précision d’environ '+Math.round(pos.coords.accuracy)+' m. Génère les territoires autour de toi.';},err=>{$('gps').textContent='◎ Ma position GPS';$('mapnote').textContent='Localisation refusée ou indisponible. Autorise la position dans les réglages du navigateur.'},{enableHighAccuracy:true,timeout:15000,maximumAge:10000})};
