@@ -684,19 +684,9 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
  <div class="muted">IDENTITÉ DU CONQUÉRANT</div>
  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px">
   <strong id="profileDisplayName" style="font:700 22px Georgia,serif;color:#f2d89e">Aventurier</strong>
-  <button class="btn" id="editProfile" type="button" style="padding:8px 12px;font-size:12px">Modifier</button>
+  
  </div>
  <div class="muted" id="profileIdentityMeta">Ton profil est enregistré sur cet appareil.</div>
-</div>
-<div class="panel" style="background:#0d192a;border-color:#536985;margin:12px 0">
- <h3 style="margin:0 0 6px">🎨 Crée ton héros</h3>
- <p class="muted" style="margin:0 0 12px">Choisis ton apparence de départ. Tu pourras la modifier plus tard.</p>
- <div class="flag-grid">
-  <div class="flag-field"><label for="heroGender">PERSONNAGE</label><select id="heroGender"><option value="homme">Homme</option><option value="femme">Femme</option></select></div>
-  <div class="flag-field"><label for="heroOutfit">COULEUR DE LA TENUE</label><select id="heroOutfit"><option value="#2563eb">Bleu royal</option><option value="#b91c1c">Rouge</option><option value="#15803d">Vert forêt</option><option value="#d4a017">Or</option><option value="#7c3aed">Violet</option><option value="#202735">Noir</option><option value="#e5e7eb">Blanc argent</option><option value="#92400e">Marron</option><option value="#0f766e">Turquoise</option></select></div>
- </div>
- <button class="btn primary" id="saveHeroStyle" style="width:100%;margin-top:10px">Enregistrer mon apparence</button>
- <div class="muted" id="heroStyleSaved" style="margin-top:8px;font-size:12px">Apparence enregistrée sur cet appareil.</div>
 </div>
 <p class="muted">Monte en grade grâce à ton expérience pour débloquer de nouveaux équipements et personnaliser ton héros.</p>
 <div class="panel" id="heroProgressCard" style="margin:12px 0;background:linear-gradient(145deg,#1b2c45,#0d1828);border-color:#8c7041">
@@ -852,15 +842,6 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
    location.reload();
   }catch(err){alert('Impossible d’enregistrer le profil sur cet appareil.');}
  });
- const edit=$('editProfile');
- if(edit)edit.addEventListener('click',function(){
-  const st=JSON.parse(localStorage.getItem('cc_v05')||'{}');
-  $('profilePseudo').value=st.profile?.pseudo||'';
-  $('profileGender').value=st.character?.gender||'homme';
-  $('profileColor').value=st.character?.outfitColor||'#2563eb';
-  $('profileSetup').classList.remove('hidden');
-  if(window.updateProfileHeroPreview)window.updateProfileHeroPreview();
- });
 })();
 </script>
 
@@ -990,24 +971,33 @@ function heroSvg(gender,color,equipped){
  const src=HERO_ASSETS[gender==='femme'?'femme':'homme'];
  return `<div class="hero-render"><div class="hero-aura"></div><div class="hero-gear-layer">${heroGearMarkup(equipped)}</div><img class="hero-cutout" id="heroBaseImage" src="${src}" alt="Héros médiéval ${gender}"/><canvas class="hero-tint-canvas" id="heroTintCanvas"></canvas><div class="hero-ground"></div></div>`;
 }
+function tintHeroPixels(img,canvas,hex,gender){
+ if(!img||!canvas||!img.naturalWidth||!img.naturalHeight)return;
+ const w=img.naturalWidth,h=img.naturalHeight;canvas.width=w;canvas.height=h;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.clearRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);
+ const frame=ctx.getImageData(0,0,w,h),d=frame.data;
+ const target=[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)];
+ for(let i=0;i<d.length;i+=4){
+  const r=d[i],g=d[i+1],b=d[i+2],a=d[i+3];if(a<10)continue;
+  const px=(i/4)%w,py=Math.floor((i/4)/w),x=px/w,y=py/h;
+  if(x<.27||x>.73||y<.20||y>.59)continue;
+  const neutral=Math.max(r,g,b)-Math.min(r,g,b);
+  // The female base tunic is warm linen; the male base tunic is neutral grey.
+  const linen=gender==='femme'&&r>115&&g>90&&b>65&&r>=g&&g>=b&&r-g<58&&g-b<75;
+  const grey=gender!=='femme'&&neutral<43&&r>55&&r<190&&g>50&&g<185&&b>50&&b<190;
+  if(!linen&&!grey)continue;
+  const lum=(r*.24+g*.62+b*.14)/160;
+  const k=Math.max(.48,Math.min(1.22,lum));
+  d[i]=Math.min(255,target[0]*k);d[i+1]=Math.min(255,target[1]*k);d[i+2]=Math.min(255,target[2]*k);
+ }
+ ctx.putImageData(frame,0,0);
+}
 function applyHeroTint(){
- const img=$('heroBaseImage'),canvas=$('heroTintCanvas'),pick=$('heroOutfit');
+ const img=$('heroBaseImage'),canvas=$('heroTintCanvas');
  if(!img||!canvas)return;
- const draw=()=>{
-  const w=img.naturalWidth,h=img.naturalHeight;if(!w||!h)return;
-  canvas.width=w;canvas.height=h;
-  const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.clearRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);
-  const frame=ctx.getImageData(0,0,w,h),d=frame.data,hex=(pick&&pick.value)||'#2563eb';
-  const target=[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)];
-  for(let i=0;i<d.length;i+=4){
-   const r=d[i],g=d[i+1],b=d[i+2],a=d[i+3];if(a<10)continue;
-   const px=(i/4)%w,py=Math.floor((i/4)/w),blue=(b>r*1.16&&b>g*1.04&&b-r>22&&b-g>8),tunic=py>h*.20&&py<h*.57&&px>w*.25&&px<w*.75&&Math.max(r,g,b)-Math.min(r,g,b)<48&&r>65&&r<220;if(blue||tunic){
-    const lum=(r*.24+g*.62+b*.14)/145, k=Math.min(1.25,Math.max(.35,lum));
-    d[i]=Math.min(255,target[0]*k);d[i+1]=Math.min(255,target[1]*k);d[i+2]=Math.min(255,target[2]*k);
-   }
-  }
-  ctx.putImageData(frame,0,0);
- };
+ const gender=state.character?.gender||'homme';
+ const color=state.character?.outfitColor||'#2563eb';
+ const draw=()=>tintHeroPixels(img,canvas,color,gender);
  if(img.complete)draw();else img.onload=draw;
 }
 
@@ -1020,15 +1010,7 @@ window.updateProfileHeroPreview=function(){
  host.innerHTML='<div class="profile-avatar-layer"><img id="profileHeroBase" alt="Aperçu du héros"/><canvas id="profileHeroTint"></canvas></div>';
  const img=host.querySelector('#profileHeroBase'),canvas=host.querySelector('#profileHeroTint');
  img.src=src;
- const draw=()=>{
-  if(!img.naturalWidth||!img.naturalHeight)return;
-  canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
-  const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
-  const frame=ctx.getImageData(0,0,canvas.width,canvas.height),d=frame.data;
-  const target=[parseInt(color.slice(1,3),16),parseInt(color.slice(3,5),16),parseInt(color.slice(5,7),16)];
-  for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if(d[i+3]<10)continue;const w=canvas.width,h=canvas.height,px=(i/4)%w,py=Math.floor((i/4)/w),blue=(b>r*1.16&&b>g*1.04&&b-r>22&&b-g>8),tunic=py>h*.20&&py<h*.57&&px>w*.25&&px<w*.75&&Math.max(r,g,b)-Math.min(r,g,b)<48&&r>65&&r<220;if(blue||tunic){const k=Math.min(1.25,Math.max(.35,(r*.24+g*.62+b*.14)/145));d[i]=Math.min(255,target[0]*k);d[i+1]=Math.min(255,target[1]*k);d[i+2]=Math.min(255,target[2]*k);}}
-  ctx.putImageData(frame,0,0);
- };
+ const draw=()=>tintHeroPixels(img,canvas,color,gender);
  img.onload=draw;if(img.complete)draw();
  const names={'#2563eb':'Bleu royal','#b91c1c':'Rouge','#15803d':'Vert forêt','#d4a017':'Or','#7c3aed':'Violet','#202735':'Noir','#e5e7eb':'Blanc argent','#92400e':'Marron','#0f766e':'Turquoise'};
  const caption=document.getElementById('profileHeroCaption');if(caption)caption.textContent=(gender==='femme'?'Héroïne':'Héros')+' · '+(names[color]||'Tenue personnalisée');
@@ -1060,8 +1042,6 @@ function renderCharacter(){
  const pet=equipped.find(g=>g.slot==='Compagnon');
  $('characterAvatar').innerHTML=heroSvg(state.character.gender,state.character.outfitColor,equipped)+(pet?companionArt(pet.id,true):'<div style="width:96px;text-align:center;color:#91a0b5;font-size:12px;padding-bottom:38px">Aucun compagnon</div>');
  applyHeroTint();
- if($('heroGender'))$('heroGender').value=state.character.gender;
- if($('heroOutfit'))$('heroOutfit').value=state.character.outfitColor;
  $('characterGear').textContent=equipped.filter(g=>g.slot!=='Compagnon').map(g=>g.name).join(' · ')||'Ton héros attend son premier équipement.';
  $('equippedList').innerHTML=equipped.length?equipped.map(g=>`<div class="activity">${g.emoji} <b>${esc(g.name)}</b> · ${esc(g.slot)}</div>`).join(''):'<div class="muted">Aucun objet équipé pour le moment.</div>';
 }
@@ -1277,14 +1257,6 @@ function renderBannerPreviewOnly(){
  $('bannerCaption').textContent=(b.initials?b.initials+' · ':'')+'Visible sur tes territoires conquis.';
 }
 $('saveBanner').onclick=()=>{save();draw();renderBanner();$('mapnote').textContent='Ton étendard est enregistré et affiché sur tes territoires conquis.';};
-$('heroOutfit').addEventListener('change',()=>applyHeroTint());
-$('saveHeroStyle').onclick=()=>{
- state.character=state.character||{equipped:{},inventory:[]};
- state.character.gender=$('heroGender').value;
- state.character.outfitColor=$('heroOutfit').value;
- save();
- $('heroStyleSaved').textContent='✓ Apparence enregistrée : '+(state.character.gender==='femme'?'Femme':'Homme')+' · tenue personnalisée.';
-};
 function showLoading(v){$('loading').style.display=v?'flex':'none'}
 async function getRoads(lat,lon){
   // Serveur européen dédié, puis instances publiques de secours.
