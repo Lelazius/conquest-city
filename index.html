@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1220"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>CONQUEST CITY — V1.1.4</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1220"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>CONQUEST CITY — V1.1.5</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{--bg:#0b1220;--panel:#111c2d;--panel2:#17243a;--line:#26364d;--muted:#9aa9bd;--blue:#2785f5;--gold:#f4c542;--red:#e85b63;--green:#32b879}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f7fb;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{position:sticky;top:0;z-index:500;background:#101a2a;border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:900;letter-spacing:1px;font-size:23px}.brand span{color:#4b9bff}.sub{color:var(--muted);font-size:13px;margin-top:3px}.tag{background:#493b18;color:#ffe19a;padding:8px 12px;border-radius:20px;font-size:12px;font-weight:800}main{max-width:820px;margin:auto;padding:12px 12px 100px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:23px;display:block;margin-top:3px}.mapwrap{position:relative}#map{height:48vh;min-height:340px;max-height:620px;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#d8dce1}.mapnote{color:var(--muted);font-size:13px;line-height:1.45;margin:10px 3px}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:12px 2px}.dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.btn{border:0;border-radius:14px;padding:15px 12px;background:var(--panel2);color:#f4f7fb;font-size:15px;font-weight:750;border:1px solid var(--line);cursor:pointer}.btn.primary{background:var(--blue);border-color:var(--blue)}.btn.gold{background:#6b5315;border-color:#947321;color:#ffe49b}.btn:disabled{opacity:.45}.panel{margin-top:12px}.panel h2{font-size:17px;margin:0 0 10px}.muted{color:var(--muted);font-size:13px;line-height:1.5}.pill{display:inline-block;background:#20324c;border:1px solid #304762;padding:6px 10px;border-radius:30px;font-size:12px;color:#c6d6ea}.territory{font-size:15px;font-weight:800;margin:8px 0}.mission-photo{width:100%;margin-top:10px;border:1px dashed #52657e;border-radius:12px;padding:12px;background:#0e1929;color:#dce7f5}.preview{display:none;width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:10px}.tabs{position:fixed;bottom:0;left:0;right:0;z-index:600;background:#101a2a;border-top:1px solid var(--line);padding:12px 8px calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-around}.tabs button{background:none;border:0;color:var(--muted);font-size:13px;font-weight:750;padding:6px}.tabs button.active{color:#fff}.activity{padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.loading{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#0b1220cc;color:white;border-radius:20px;z-index:400;text-align:center;padding:25px}.leaflet-container{font:14px -apple-system,BlinkMacSystemFont,sans-serif}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#142238;color:#fff}.leaflet-popup-content{margin:12px}.leaflet-control-zoom a{color:#111!important}.notice{padding:10px 12px;border-radius:12px;background:#1a2b43;color:#cbd9eb;font-size:13px;margin:10px 0}.hidden{display:none!important}
@@ -777,7 +777,7 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
 }
 
 
-/* V1.1.4 — correctifs robustes : compagnons à l'échelle et scène non rognée */
+/* V1.1.5 — correctifs robustes : compagnons à l'échelle et scène non rognée */
 #characterAvatar .hero-stage{position:relative!important;isolation:isolate!important;overflow:hidden!important;min-height:440px!important;padding:12px 0 18px!important;display:flex!important;align-items:flex-end!important;justify-content:center!important}
 #characterAvatar .hero-stage .hero-render{position:relative!important;z-index:4!important;width:min(58vw,230px)!important;height:390px!important;flex:0 1 230px!important;margin:0 auto!important}
 #characterAvatar .hero-stage .hero-companion-slot{position:absolute!important;z-index:2!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;padding:0!important;overflow:visible!important;pointer-events:none!important;right:0!important;bottom:8px!important;width:var(--pet-width,150px)!important;height:var(--pet-height,200px)!important;max-width:72%!important}
@@ -797,7 +797,7 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
 </style>
 </head>
 <body>
-<header><div><div class="brand">CONQUEST <span>CITY</span></div><div class="sub">V1.1.4 · INVENTAIRE & COMPAGNONS CORRIGÉS</div></div><div class="tag">BÊTA GPS</div></header>
+<header><div><div class="brand">CONQUEST <span>CITY</span></div><div class="sub">V1.1.5 · INVENTAIRE & COMPAGNONS CORRIGÉS</div></div><div class="tag">BÊTA GPS</div></header>
 <main>
 <div class="mapwrap"><div id="map"></div><div class="loading" id="loading">Génération des territoires depuis OpenStreetMap…<br>Patiente quelques secondes.</div></div>
 <div class="mapnote" id="mapnote">CONQUEST CITY est actuellement limitée à la ville de Haguenau. Chaque cercle coloré représente un objectif photo indépendant et sa zone de capture. Appuie dessus pour voir ses récompenses.</div>
@@ -907,7 +907,6 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
  <button class="btn" data-shop-filter="Armes">Armes</button>
  <button class="btn" data-shop-filter="Boucliers">Boucliers</button>
  <button class="btn" data-shop-filter="Armures">Armures</button>
- <button class="btn" data-shop-filter="Accessoires">Accessoires</button>
  <button class="btn" data-shop-filter="Compagnons">Compagnons</button>
 </div>
 <div id="equipmentList" style="display:grid;gap:9px;margin-top:8px"></div>
@@ -1095,7 +1094,7 @@ try{const stored=JSON.parse(localStorage.getItem('cc_v05')||localStorage.getItem
 const rawInv=Array.isArray(state.character.inventory)?state.character.inventory:(Array.isArray(stored.inventory)?stored.inventory:(Array.isArray(stored.purchasedItems)?stored.purchasedItems:(Array.isArray(stored.ownedItems)?stored.ownedItems:[])));
 state.character.inventory=[...new Set(rawInv.map(v=>{if(typeof v==='string'||typeof v==='number')return String(v);if(v&&typeof v==='object')return String(v.id||v.itemId||v.gearId||v.slug||v.name||'').trim();return ''}).filter(Boolean))];
 state.coins=Number(state.coins)||0}catch(e){}
-function save(){localStorage.setItem('cc_v05',JSON.stringify(state));renderStats();renderActivity();renderCharacter();renderShop()}const RANKS=[
+function save(){normalizeInventory();localStorage.setItem('cc_inventory_v1',JSON.stringify(state.character.inventory||[]));localStorage.setItem('cc_v05',JSON.stringify(state));renderStats();renderActivity();renderCharacter();renderShop()}const RANKS=[
  {xp:0,name:'Recrue'},
  {xp:100,name:'Soldat'},
  {xp:250,name:'Sergent'},
@@ -1281,15 +1280,24 @@ function companionArt(id,large=false){
 function normalizeInventory(){
  state.character=state.character||{equipped:{},inventory:[]};
  state.character.equipped=state.character.equipped||{};
- let list=Array.isArray(state.character.inventory)?state.character.inventory:[];
- // Accepte les anciens formats : identifiants texte ou fiches d'objets.
- list=list.map(v=>typeof v==='string'||typeof v==='number'?String(v):v&&typeof v==='object'?String(v.id||v.itemId||v.gearId||v.slug||v.name||'').trim():'').filter(Boolean);
- // Certaines versions stockaient les achats dans ces propriétés secondaires.
- for(const v of Object.values(state.character.equipped||{})){const id=typeof v==='string'?v:(v&&typeof v==='object'?String(v.id||v.itemId||''):'');if(id&&!list.includes(id))list.push(id);}
- for(const extra of [state.character.purchased,state.character.ownedItems,state.inventory,state.purchasedItems,state.ownedItems]){
-  if(Array.isArray(extra)) for(const v of extra){const id=typeof v==='string'||typeof v==='number'?String(v):v&&typeof v==='object'?String(v.id||v.itemId||v.gearId||v.slug||v.name||'').trim():'';if(id&&!list.includes(id))list.push(id);}
- }
- state.character.inventory=[...new Set(list)];
+ const ids=[];
+ const add=v=>{
+  const id=typeof v==='string'||typeof v==='number'?String(v).trim():
+   v&&typeof v==='object'?String(v.id||v.itemId||v.gearId||v.slug||v.name||'').trim():'';
+  if(id&&!ids.includes(id))ids.push(id);
+ };
+ const addArray=a=>{if(Array.isArray(a))a.forEach(add);};
+ addArray(state.character.inventory);
+ addArray(state.character.purchased);
+ addArray(state.character.ownedItems);
+ addArray(state.inventory);
+ addArray(state.purchasedItems);
+ addArray(state.ownedItems);
+ Object.values(state.character.equipped).forEach(add);
+ // Canonical durable list: keeps purchases even if an older state schema is loaded.
+ try{addArray(JSON.parse(localStorage.getItem('cc_inventory_v1')||'[]'));}catch(e){}
+ state.character.inventory=ids;
+ try{localStorage.setItem('cc_inventory_v1',JSON.stringify(ids));}catch(e){}
  return state.character.inventory;
 }
 function renderCharacter(){
@@ -1328,48 +1336,59 @@ function renderHeroInventory(){
 }
 
 function renderShop(){
+ if(activeShopFilter==='Accessoires')activeShopFilter='Tous';
  const xp=Number(state.xp)||0,coins=Number(state.coins)||0;
  state.character=state.character||{equipped:{},inventory:[]};
  state.character.equipped=state.character.equipped||{};
- state.character.inventory=Array.isArray(state.character.inventory)?state.character.inventory:[];
  const owned=normalizeInventory();
  $('coinBalance').textContent=coins;
  $('shopOwnedCount').textContent=owned.length;
  document.querySelectorAll('[data-shop-filter]').forEach(b=>b.classList.toggle('primary',b.dataset.shopFilter===activeShopFilter));
- const list=GEAR.filter(g=>activeShopFilter==='Tous'||g.category===activeShopFilter);
+ const list=GEAR.filter(g=>g.category!=='Accessoires'&&(activeShopFilter==='Tous'||g.category===activeShopFilter));
  if(activeShopFilter==='Compagnons')list.sort((a,b)=>a.cost-b.cost||a.xp-b.xp||a.name.localeCompare(b.name,'fr'));
  $('equipmentList').innerHTML=list.map(g=>{
   const rankOpen=xp>=Number(g.xp||0),has=owned.includes(g.id),active=state.character.equipped[g.slot]===g.id;
   let action='';
   if(has)action=`<button type="button" class="btn ${active?'gold':'primary'}" data-equip="${g.id}" style="padding:9px 11px;font-size:12px">${active?'Équipé':'Équiper'}</button>`;
   else if(!rankOpen)action=`<span class="pill">🔒 ${g.xp} XP requis</span>`;
-  else action=`<button type="button" class="btn primary" data-buy="${g.id}" style="padding:9px 11px;font-size:12px">Acheter · 🪙 ${g.cost}</button>`;
+  else action=`<button type="button" class="btn primary" data-buy="${g.id}" style="padding:9px 11px;font-size:12px;touch-action:manipulation">Acheter · 🪙 ${g.cost}</button>`;
   const art=rankOpen?(g.slot==='Compagnon'?companionArt(g.id,false):`<div class="gear-art gear-${String(g.slot||'objet').toLowerCase().replace(/[^a-z]/g,'')}">${g.art&&GEAR_ART[g.art]?`<img class="gear-illustration" src="${GEAR_ART[g.art]}" alt="${esc(g.name)}" loading="lazy">`:`<span>${g.emoji||'✦'}</span>`}<i>${esc(g.slot||'Objet')}</i></div>`):'<div class="gear-locked">🔒</div>';
   return `<article class="shop-item-card ${rankOpen?'':'is-locked'} ${has?'is-owned':''}"><div class="shop-item-art">${art}<span class="rarity-mark">${esc(g.rarity||g.rank||'Aventure')}</span></div><div class="shop-item-copy"><strong>${esc(g.name)}</strong><small>${esc(g.category)} · ${rankOpen?(has?'Possédé':g.cost+' Couronnes'):g.xp+' XP requis'}</small>${g.description?`<p>${esc(g.description)}</p>`:''}</div><div class="shop-item-action">${action}</div></article>`;
  }).join('');
- document.querySelectorAll('[data-buy]').forEach(btn=>btn.onclick=()=>{
-  const item=GEAR.find(g=>g.id===btn.dataset.buy);
-  if(!item){alert('Article introuvable.');return;}
-  state.character=state.character||{equipped:{},inventory:[]};
-  normalizeInventory();
-  const currentXp=Number(state.xp)||0,currentCoins=Number(state.coins)||0;
-  if(state.character.inventory.includes(item.id)){renderShop();return;}
-  if(currentXp<Number(item.xp||0)){alert('Il te manque '+(Number(item.xp)-currentXp)+' XP pour acheter cet article.');return;}
-  if(currentCoins<Number(item.cost||0)){alert('Il te manque '+(Number(item.cost)-currentCoins)+' couronnes.');return;}
-  state.coins=currentCoins-Number(item.cost||0);
-  state.character.inventory.push(item.id);
-  state.activity=Array.isArray(state.activity)?state.activity:[];
-  state.activity.push({name:'Achat : '+item.name,date:new Date().toLocaleString('fr-FR'),xp:0,coins:-Number(item.cost||0)});
-  save();
-  renderCharacter();renderShop();
-  alert(item.name+' ajouté à ton inventaire ! Tu peux maintenant l’équiper.');
- });
- document.querySelectorAll('[data-equip]').forEach(btn=>btn.onclick=()=>{
-  const item=GEAR.find(g=>g.id===btn.dataset.equip);
-  if(!item||!state.character.inventory.includes(item.id)){alert('Cet objet ne figure pas dans ton inventaire.');return;}
-  if((Number(state.xp)||0)<Number(item.xp||0)){alert('Grade/XP insuffisant pour équiper cet objet.');return;}
-  state.character.equipped[item.slot]=item.id;save();
- });
+ const host=$('equipmentList');
+ // One delegated handler avoids stale per-button handlers after each re-render.
+ host.onclick=ev=>{
+  const buy=ev.target.closest('[data-buy]');
+  const equip=ev.target.closest('[data-equip]');
+  if(buy){
+   ev.preventDefault();ev.stopPropagation();
+   if(buy.dataset.busy==='1')return;
+   buy.dataset.busy='1';buy.disabled=true;
+   const item=GEAR.find(g=>g.id===buy.dataset.buy);
+   if(!item){buy.disabled=false;buy.dataset.busy='0';alert('Article introuvable.');return;}
+   const currentOwned=normalizeInventory();
+   const currentXp=Number(state.xp)||0,currentCoins=Number(state.coins)||0;
+   if(currentOwned.includes(item.id)){renderShop();return;}
+   if(currentXp<Number(item.xp||0)){buy.disabled=false;buy.dataset.busy='0';alert('Il te manque '+(Number(item.xp)-currentXp)+' XP pour acheter cet article.');return;}
+   if(currentCoins<Number(item.cost||0)){buy.disabled=false;buy.dataset.busy='0';alert('Il te manque '+(Number(item.cost)-currentCoins)+' couronnes.');return;}
+   state.coins=currentCoins-Number(item.cost||0);
+   state.character.inventory=currentOwned.concat(item.id);
+   try{localStorage.setItem('cc_inventory_v1',JSON.stringify(state.character.inventory));}catch(e){}
+   state.activity=Array.isArray(state.activity)?state.activity:[];
+   state.activity.push({name:'Achat : '+item.name,date:new Date().toLocaleString('fr-FR'),xp:0,coins:-Number(item.cost||0)});
+   save();
+   renderCharacter();renderShop();
+   alert(item.name+' ajouté à ton inventaire ! Tu peux maintenant l’équiper.');
+   return;
+  }
+  if(equip){
+   ev.preventDefault();ev.stopPropagation();
+   const item=GEAR.find(g=>g.id===equip.dataset.equip);
+   if(!item||!normalizeInventory().includes(item.id)){alert('Cet objet ne figure pas dans ton inventaire.');return;}
+   if((Number(state.xp)||0)<Number(item.xp||0)){alert('Grade/XP insuffisant pour équiper cet objet.');return;}
+   state.character.equipped[item.slot]=item.id;save();renderCharacter();renderShop();
+  }
+ };
  document.querySelectorAll('[data-shop-filter]').forEach(btn=>btn.onclick=()=>{activeShopFilter=btn.dataset.shopFilter;renderShop();});
 }
 function renderActivity(){let a=state.activity||[];$('activityList').innerHTML=a.length?a.slice().reverse().map(x=>`<div class="activity">🏅 <b>${esc(x.name)}</b><br><span class="muted">${esc(x.date)} · +${x.xp} XP</span></div>`).join(''):'Aucune conquête pour le moment.'}function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
