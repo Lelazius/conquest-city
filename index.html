@@ -23,7 +23,7 @@
 </style>
 </head>
 <body>
-<header><div><div class="brand">CONQUEST <span>CITY</span></div><div class="sub">V0.7.1 · OBJECTIFS PHOTO & NAVIGATION</div></div><div class="tag">BÊTA GPS</div></header>
+<header><div><div class="brand">CONQUEST <span>CITY</span></div><div class="sub">V0.7.2 · CARTE DES OBJECTIFS</div></div><div class="tag">BÊTA GPS</div></header>
 <main>
 <div class="stats"><div class="stat"><small>EXPÉRIENCE</small><strong id="xp">0 XP</strong></div><div class="stat"><small>TERRITOIRES</small><strong id="count">0</strong></div><div class="stat"><small>NIVEAU</small><strong id="level">1</strong></div></div><div class="panel rank-panel" style="margin-top:0">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div class="muted">GRADE DU JOUEUR</div><strong id="rankName" style="font-size:19px">Recrue</strong></div><div class="pill" id="rankXp">0 / 100 XP</div></div>
@@ -31,10 +31,10 @@
 <div class="muted" id="rankNext">Encore 100 XP pour devenir Soldat.</div>
 </div>
 <section class="panel" style="padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)"><h2>👑 Empereur de Haguenau</h2><div id="emperor" class="muted">Aucune conquête pour le moment.</div><div class="muted">Classement local de démonstration : le classement entre joueurs nécessitera un serveur multijoueur.</div></section><div class="mapwrap"><div id="map"></div><div class="loading" id="loading">Génération des territoires depuis OpenStreetMap…<br>Patiente quelques secondes.</div></div>
-<div class="mapnote" id="mapnote">CONQUEST CITY est actuellement limitée à la ville de Haguenau. Chaque marqueur représente un objectif photo indépendant et sa propre zone de capture.</div>
+<div class="mapnote" id="mapnote">CONQUEST CITY est actuellement limitée à la ville de Haguenau. Chaque cercle coloré représente un objectif photo indépendant et sa zone de capture. Appuie dessus pour voir ses récompenses.</div>
 <div class="legend"><span><i class="dot" style="background:#d7dce3"></i>Objectif libre</span><span><i class="dot" style="background:#2785f5"></i>Conquis par toi</span><span><i class="dot" style="background:#f4c542"></i>Objectif sélectionné</span></div>
-<div class="panel" style="margin-top:12px"><h2>🎯 Objectifs photo de Haguenau</h2><p class="muted">Une zone = un lieu = une capture. Sélectionne un objectif sur la carte ou dans la liste.</p><div id="objectiveCatalog" style="display:grid;gap:8px"></div></div>
-<div class="actions"><button class="btn primary" id="gps">◎ Ma position GPS</button><button class="btn" id="load">↻ Générer les territoires</button></div>
+<div class="actions"><button class="btn primary" id="gps" style="width:100%">◎ Ma position GPS</button><button class="btn" id="load" style="width:100%">◎ Recentrer les objectifs</button></div>
+<section class="panel hidden" id="selectedPanel" style="margin-top:12px"><h2>🎯 Objectif sélectionné</h2><div class="muted" id="selectionText">Appuie sur un cercle de la carte pour afficher les informations de l'objectif.</div><div id="selectionDetails" class="hidden"><div class="territory" id="territoryName"></div><div class="muted" id="territoryMeta"></div><div id="objectiveStats" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"></div><p class="muted" id="objectiveClue" style="margin:12px 0 0"></p><button class="btn gold" id="startMission" style="width:100%;margin-top:12px">📸 Démarrer la mission photo</button></div></section>
 <section class="panel hidden" id="bannerPanel">
 <h2>🏴 Mon étendard</h2>
 <p class="muted">Choisis un modèle puis personnalise sa forme, ses couleurs, son symbole et son nom. Ton étendard apparaîtra sur chacun de tes territoires conquis.</p>
@@ -63,7 +63,6 @@
 <button class="btn primary" id="saveBanner" style="width:100%;margin-top:12px">Enregistrer mon étendard</button>
 <p class="muted" style="margin-bottom:0">Version bêta : l'étendard et les conquêtes sont sauvegardés sur cet appareil. La synchronisation entre joueurs nécessitera ensuite un compte et un serveur.</p>
 </section>
-<section class="panel" id="selectedPanel"><h2>Territoire sélectionné</h2><div class="muted" id="selectionText">Appuie sur un îlot de la carte pour afficher ses informations et lancer une mission photo.</div><div id="selectionDetails" class="hidden"><div class="territory" id="territoryName"></div><div class="muted" id="territoryMeta"></div><button class="btn gold" id="startMission" style="width:100%;margin-top:12px">📸 Démarrer la mission photo</button></div></section>
 <section class="panel hidden" id="missionPanel"><h2>📸 Mission de conquête</h2><div class="pill">OBJECTIF PHOTO</div><div class="territory" id="missionTarget"></div><div id="missionClue" class="notice"></div><p class="muted">Chaque mission correspond à un seul lieu et à une seule zone de capture. Rejoins l'objectif, prends une photo réelle sur place et vérifie ta présence GPS dans le cercle indiqué. La bêta vérifie le fichier photo et le GPS, mais ne reconnaît pas encore automatiquement le sujet de la photo.</p><input class="mission-photo" id="photo" type="file" accept="image/*" capture="environment"><img id="preview" class="preview"><button class="btn primary" id="claim" style="width:100%;margin-top:12px" disabled>Valider la photo et conquérir</button></section>
 <section class="panel hidden" id="characterPanel">
 <h2>🧍 Mon personnage</h2>
@@ -309,10 +308,36 @@ const MISSION_OBJECTIVES=[{"id": "lion-heads", "name": "Les têtes de lion du pa
 if(Array.isArray(state.owned)){state.legacyOwned=state.legacyOwned||state.owned.filter(id=>!String(id).startsWith('obj-'));state.owned=state.owned.filter(id=>String(id).startsWith('obj-'));}
 function objectiveOwned(o){return (state.owned||[]).includes('obj-'+o.id)}
 function objectiveStyle(o,selectedNow=false){return {color:selectedNow?'#f4c542':(objectiveOwned(o)?'#2785f5':'#e5e9f0'),weight:selectedNow?4:2,fillColor:objectiveOwned(o)?'#2785f5':'#d7dce3',fillOpacity:0.22}}
-function selectObjective(o){selected={...o,kind:'objective',id:'obj-'+o.id};$('selectionText').classList.add('hidden');$('selectionDetails').classList.remove('hidden');$('territoryName').textContent=o.icon+' '+o.name;$('territoryMeta').textContent='Zone de capture : '+o.radius+' m · '+o.difficulty.toUpperCase()+' · '+(objectiveOwned(o)?'Déjà conquise':'Objectif neutre');$('startMission').disabled=objectiveOwned(o);$('startMission').textContent=objectiveOwned(o)?'✓ Objectif déjà conquis':'📸 Capturer cet objectif';map.setView([o.lat,o.lon],18);drawObjectives(o.id);}
-function drawObjectives(selectedId=null){if(!objectiveLayer)return;objectiveLayer.clearLayers();MISSION_OBJECTIVES.forEach(o=>{const owned=objectiveOwned(o);const circle=L.circle([o.lat,o.lon],{radius:o.radius,...objectiveStyle(o,o.id===selectedId)}).addTo(objectiveLayer);circle.on('click',()=>selectObjective(o));const marker=L.marker([o.lat,o.lon],{icon:L.divIcon({className:'objective-pin',html:`<div style="font-size:23px;filter:drop-shadow(0 2px 3px #000);">${owned?'🏴':o.icon}</div>`,iconSize:[30,30],iconAnchor:[15,15]})}).addTo(objectiveLayer);marker.on('click',()=>selectObjective(o));marker.bindTooltip((owned?'🏴 Conquis · ':'🎯 ')+o.name);});}
-function renderObjectiveCatalog(){const el=$('objectiveCatalog');if(!el)return;el.innerHTML=MISSION_OBJECTIVES.map(o=>{const owned=objectiveOwned(o);return `<button class="btn" data-objective="${o.id}" style="display:flex;align-items:center;text-align:left;gap:10px;width:100%;padding:10px;border-color:${owned?'#2785f5':'var(--line)'}"><span style="font-size:23px">${owned?'🏴':o.icon}</span><span style="flex:1"><b>${o.name}</b><small style="display:block;color:var(--muted);font-size:11px">${o.radius} m · ${o.difficulty} · +${o.xp} XP / ${o.coins} Couronnes</small></span><span>${owned?'✓':'›'}</span></button>`;}).join('');el.querySelectorAll('[data-objective]').forEach(btn=>btn.onclick=()=>{const o=MISSION_OBJECTIVES.find(x=>x.id===btn.dataset.objective);if(o)selectObjective(o);});}
-function draw(){layerGroup.clearLayers();territories.forEach(t=>{L.geoJSON(t.feature,{style:()=>({color:'#8996a8',weight:0.7,fillColor:'#d7dce3',fillOpacity:0.035})}).addTo(layerGroup);});drawObjectives();renderObjectiveCatalog();}
+function selectObjective(o){
+ selected={...o,kind:'objective',id:'obj-'+o.id};
+ $('selectedPanel').classList.remove('hidden');
+ $('selectionText').classList.add('hidden');
+ $('selectionDetails').classList.remove('hidden');
+ $('territoryName').textContent=o.icon+' '+o.name;
+ $('territoryMeta').textContent=objectiveOwned(o)?'✓ Objectif déjà conquis':'Objectif disponible · '+o.difficulty.toUpperCase();
+ $('objectiveStats').innerHTML='<span class="pill">📍 Rayon '+o.radius+' m</span><span class="pill">⭐ '+o.xp+' XP</span><span class="pill">🪙 '+o.coins+' Couronnes</span><span class="pill">'+(objectiveOwned(o)?'🏴 Conquis':'⚪ Libre')+'</span>';
+ $('objectiveClue').textContent=o.clue;
+ $('startMission').disabled=objectiveOwned(o);
+ $('startMission').textContent=objectiveOwned(o)?'✓ Objectif déjà conquis':'📸 Capturer cet objectif';
+ map.setView([o.lat,o.lon],18);
+ drawObjectives(o.id);
+ $('selectedPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function drawObjectives(selectedId=null){
+ if(!objectiveLayer)return;
+ objectiveLayer.clearLayers();
+ MISSION_OBJECTIVES.forEach(o=>{
+  const owned=objectiveOwned(o), chosen=o.id===selectedId;
+  const color=chosen?'#f4c542':(owned?'#2785f5':'#d7dce3');
+  const circle=L.circle([o.lat,o.lon],{radius:o.radius,color,weight:chosen?4:2,fillColor:color,fillOpacity:chosen?0.28:0.18}).addTo(objectiveLayer);
+  circle.on('click',()=>selectObjective(o));
+  const center=L.circleMarker([o.lat,o.lon],{radius:8,color:'#101827',weight:2,fillColor:color,fillOpacity:1}).addTo(objectiveLayer);
+  center.on('click',()=>selectObjective(o));
+  center.bindTooltip((owned?'Conquis · ':'Objectif · ')+o.name);
+ });
+}
+
+function draw(){if(layerGroup)layerGroup.clearLayers();drawObjectives();}
 function selectTerritory(t){selected=t;$('selectionText').classList.add('hidden');$('selectionDetails').classList.remove('hidden');$('territoryName').textContent='Îlot urbain '+t.id.slice(-5);$('territoryMeta').textContent='Surface estimée : '+Math.round(t.area)+' m² · '+((state.owned||[]).includes(t.id)?'Déjà conquis':'Territoire neutre');$('startMission').disabled=(state.owned||[]).includes(t.id);$('startMission').textContent=(state.owned||[]).includes(t.id)?'✓ Territoire déjà conquis':'📸 Démarrer la mission photo';let b=L.geoJSON(t.feature).getBounds();if(b.isValid())map.fitBounds(b,{padding:[35,35],maxZoom:18});}
 const presets={
  wolf:{shape:'classic',symbol:'🐺',primary:'#2785f5',secondary:'#f4f7fb',initials:'',clan:'Clan du Loup'},
@@ -462,8 +487,9 @@ for(const f of (grid.features||[])){
 }
 let unique=new Map(found.map(x=>[x.id,x]));
 territories=[...unique.values()].slice(0,700);if(!territories.length)throw Error('Aucune zone urbaine détectée à Haguenau. Vérifie la connexion et réessaie. Déplace légèrement la carte vers un quartier avec davantage de rues et réessaie.');draw();$('mapnote').textContent=MISSION_OBJECTIVES.length+' objectifs photo indépendants disponibles à Haguenau. Chaque cercle correspond à une capture.';}catch(e){$('mapnote').textContent='Impossible de générer les îlots : '+(e.message||'erreur réseau')+'. Vérifie ta connexion puis réessaie.';}finally{showLoading(false);setTimeout(()=>map.invalidateSize(),150)}}
-$('gps').onclick=()=>{if(!navigator.geolocation){$('mapnote').textContent='La géolocalisation n’est pas disponible dans ce navigateur.';return} $('gps').textContent='Localisation…';navigator.geolocation.getCurrentPosition(pos=>{me=[pos.coords.latitude,pos.coords.longitude];center=me;map.setView(center,17);if(window.meMarker)map.removeLayer(window.meMarker);window.meMarker=L.circleMarker(center,{radius:9,color:'#fff',weight:3,fillColor:'#2785f5',fillOpacity:1}).addTo(map).bindPopup('Ta position GPS · précision ±'+Math.round(pos.coords.accuracy)+' m').openPopup();$('gps').textContent='◎ Ma position GPS';$('mapnote').textContent='Position GPS obtenue avec une précision d’environ '+Math.round(pos.coords.accuracy)+' m. Génère les territoires autour de toi.';},err=>{$('gps').textContent='◎ Ma position GPS';$('mapnote').textContent='Localisation refusée ou indisponible. Autorise la position dans les réglages du navigateur.'},{enableHighAccuracy:true,timeout:15000,maximumAge:10000})};
-$('load').onclick=generate;
+$('gps').onclick=()=>{if(!navigator.geolocation){$('mapnote').textContent='La géolocalisation n’est pas disponible dans ce navigateur.';return} $('gps').textContent='Localisation…';navigator.geolocation.getCurrentPosition(pos=>{me=[pos.coords.latitude,pos.coords.longitude];center=me;map.setView(center,17);if(window.meMarker)map.removeLayer(window.meMarker);window.meMarker=L.circleMarker(center,{radius:9,color:'#fff',weight:3,fillColor:'#2785f5',fillOpacity:1}).addTo(map).bindPopup('Ta position GPS · précision ±'+Math.round(pos.coords.accuracy)+' m').openPopup();$('gps').textContent='◎ Ma position GPS';$('mapnote').textContent='Position GPS obtenue avec une précision d’environ '+Math.round(pos.coords.accuracy)+' m. Les objectifs proches sont visibles sur la carte.';},err=>{$('gps').textContent='◎ Ma position GPS';$('mapnote').textContent='Localisation refusée ou indisponible. Autorise la position dans les réglages du navigateur.'},{enableHighAccuracy:true,timeout:15000,maximumAge:10000})};
+$('load').textContent='◎ Recentrer les objectifs';
+$('load').onclick=()=>{const bounds=L.latLngBounds(MISSION_OBJECTIVES.map(o=>[o.lat,o.lon]));map.fitBounds(bounds,{padding:[25,25]});};
 $('startMission').onclick=()=>{if(!selected)return;if(selected.kind!=='objective'){alert('Sélectionne un objectif photo identifié sur la carte.');return;}$('missionPanel').classList.remove('hidden');$('missionTarget').textContent=selected.icon+' '+selected.name+' · zone de '+selected.radius+' m';$('missionClue').innerHTML='<b>Objectif :</b> '+selected.clue+'<br><b>Récompense :</b> +'+selected.xp+' XP et +'+selected.coins+' Couronnes<br><b>Photo de référence :</b> <a href="'+selected.source+'" target="_blank" rel="noopener">consulter la fiche du lieu</a>'; $('photo').value='';pendingPhoto=null;$('preview').style.display='none';$('claim').disabled=true;$('claim').textContent='Valider la photo et conquérir';document.querySelector('[data-tab="mission"]').click();$('missionPanel').scrollIntoView({behavior:'smooth',block:'start'});};
 $('photo').onchange=e=>{let f=e.target.files&&e.target.files[0];pendingPhoto=f||null;if(f){let url=URL.createObjectURL(f);$('preview').src=url;$('preview').style.display='block';$('claim').disabled=false}else{$('claim').disabled=true;$('preview').style.display='none'}};
 $('claim').onclick=()=>{
@@ -489,7 +515,7 @@ $('claim').onclick=()=>{
   $('missionPanel').classList.add('hidden');
   $('mapnote').textContent='Objectif capturé : '+selected.name+' ! +'+rewardXp+' XP et +'+rewardCoins+' Couronnes.';
   pendingPhoto=null;$('claim').textContent='Valider la photo et conquérir';
-  renderObjectiveCatalog();drawObjectives();alert('Objectif capturé ! Tu gagnes '+rewardXp+' XP et '+rewardCoins+' Couronnes.');
+  drawObjectives();alert('Objectif capturé ! Tu gagnes '+rewardXp+' XP et '+rewardCoins+' Couronnes.');
   document.querySelector('[data-tab="map"]').click();
  },err=>{
   $('claim').disabled=false;$('claim').textContent='Valider la photo et conquérir';
@@ -507,6 +533,6 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
  else if(t==='shop'){$('shopPanel').classList.remove('hidden');renderShop();$('shopPanel').scrollIntoView({behavior:'smooth',block:'start'});}
  else if(t==='activity'){$('activityPanel').classList.remove('hidden');$('activityPanel').scrollIntoView({behavior:'smooth',block:'start'});}
  else { $('map').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>map.invalidateSize(),250); }
-});map.on('moveend',()=>{if(!me){center=[map.getCenter().lat,map.getCenter().lng]}});renderStats();renderActivity();renderBanner();renderCharacter();renderShop();drawObjectives();renderObjectiveCatalog();setTimeout(()=>map.invalidateSize(),300);
+});map.on('moveend',()=>{if(!me){center=[map.getCenter().lat,map.getCenter().lng]}});renderStats();renderActivity();renderBanner();renderCharacter();renderShop();drawObjectives();setTimeout(()=>map.invalidateSize(),300);
 })();
 </script></body></html>
