@@ -974,15 +974,16 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
    <div class="fb-tabs" role="tablist"></div><div class="fb-choices"></div>
    <button type="button" class="btn fb-random">Surprends-moi</button>
    <div class="onboarding-flag-grid">
-    <label>FORME<select id="onboardingFlagShape"><option value="classic">Bannière classique</option><option value="pennant">Fanion</option><option value="shield">Blason</option><option value="swallow">Queue fourchue</option><option value="rounded">Bannière arrondie</option><option value="diamond">Losange</option></select></label>
+    <label>FORME<select id="onboardingFlagShape"><option value="classic">Étendard royal</option><option value="pennant">Flamme</option><option value="shield">Blason</option><option value="swallow">Queue fourchue</option><option value="rounded">Bannière arrondie</option><option value="diamond">Losange</option><option value="cross">Croix héraldique</option><option value="pennon">Fanion triangulaire</option><option value="wavy">Bord ondulé</option></select></label>
     <label>SYMBOLE<select id="onboardingFlagSymbol"><option value="🐺">Loup</option><option value="🐉">Dragon</option><option value="🦁">Lion</option><option value="🦅">Aigle</option><option value="🐦‍⬛">Corbeau</option><option value="⚔️">Épées</option><option value="🛡️">Bouclier</option><option value="👑">Couronne</option><option value="🔥">Flamme</option><option value="☠️">Crâne</option><option value="⭐">Étoile</option><option value="🐻">Ours</option></select></label>
-    <label>COULEUR PRINCIPALE<select id="onboardingFlagPrimary"><option value="#2785f5">Bleu royal</option><option value="#c93442">Rouge</option><option value="#23865b">Vert</option><option value="#7046a8">Violet</option><option value="#202735">Noir acier</option><option value="#d49a22">Or</option><option value="#e87527">Orange</option><option value="#168b9b">Turquoise</option></select></label>
-    <label>COULEUR SECONDAIRE<select id="onboardingFlagSecondary"><option value="#f4f7fb">Blanc argent</option><option value="#f4c542">Or</option><option value="#202735">Noir</option><option value="#2785f5">Bleu royal</option><option value="#c93442">Rouge</option><option value="#23865b">Vert</option></select></label>
+    <label>COULEUR PRINCIPALE<select id="onboardingFlagPrimary"><option value="#2785f5">Bleu royal</option><option value="#c93442">Rouge impérial</option><option value="#23865b">Vert forêt</option><option value="#7046a8">Violet royal</option><option value="#202735">Noir acier</option><option value="#d49a22">Or ancien</option><option value="#e87527">Orange braise</option><option value="#168b9b">Turquoise</option><option value="#7b263a">Bordeaux</option><option value="#5b4636">Brun cuir</option><option value="#d8d0bd">Ivoire</option><option value="#52677f">Bleu ardoise</option><option value="#52734d">Vert mousse</option><option value="#a64d79">Pourpre</option></select></label>
+    <label>COULEUR SECONDAIRE<select id="onboardingFlagSecondary"><option value="#f4f7fb">Blanc argent</option><option value="#f4c542">Or lumineux</option><option value="#202735">Noir</option><option value="#2785f5">Bleu royal</option><option value="#c93442">Rouge impérial</option><option value="#23865b">Vert forêt</option><option value="#e7edf5">Argent</option><option value="#d8d0bd">Ivoire</option><option value="#7b263a">Bordeaux</option><option value="#5b4636">Brun cuir</option><option value="#168b9b">Turquoise</option><option value="#e87527">Orange</option></select></label>
     <label>INITIALES<input id="onboardingFlagInitials" maxlength="3" placeholder="ABC"></label>
     <label>NOM DE TON CLAN<input id="onboardingFlagClan" maxlength="18" placeholder="Les conquérants"></label>
     <label class="wide">DEVISE (FACULTATIF)<input id="onboardingFlagMotto" maxlength="32" placeholder="Unis dans la conquête"></label>
     <select id="onboardingFlagPattern" hidden><option value="diagonal">Diagonales</option><option value="plain">Uni</option><option value="stripes">Rayures</option><option value="cross">Quadrillage</option><option value="diamonds">Losanges</option><option value="chevron">Chevrons</option></select>
-    <select id="onboardingFlagTrim" hidden><option value="gold">Or</option><option value="silver">Argent</option><option value="dark">Sombre</option><option value="double">Double</option><option value="runes">Runes</option></select>
+    <select id="onboardingFlagTrim" hidden><option value="gold">Or royal</option><option value="silver">Argent</option><option value="dark">Noir forgé</option><option value="double">Double liseré</option><option value="runes">Runes</option><option value="none">Sans bordure</option></select>
+    <select id="onboardingFlagOrnament" hidden><option value="none">Aucun ornement</option><option value="crown">Couronne</option><option value="wings">Ailes</option><option value="flames">Flammes</option><option value="stars">Étoiles</option><option value="laurel">Lauriers</option></select>
    </div>
   </section>
   <button class="btn gold" type="submit" style="width:100%;margin-top:14px">Créer mon compte et mon étendard</button>
@@ -1167,7 +1168,7 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
     symbol:$('onboardingFlagSymbol').value,
     primary:$('onboardingFlagPrimary').value,
     secondary:$('onboardingFlagSecondary').value,
-    pattern:$('onboardingFlagPattern').value,trim:$('onboardingFlagTrim').value,ornament:'none',
+    pattern:$('onboardingFlagPattern').value,trim:$('onboardingFlagTrim').value,ornament:$('onboardingFlagOrnament').value,
     initials:$('onboardingFlagInitials').value.trim().slice(0,3).toUpperCase(),
     clan:$('onboardingFlagClan').value.trim().slice(0,18)||pseudo+' · Clan',
     motto:$('onboardingFlagMotto').value.trim().slice(0,32)
@@ -1884,54 +1885,85 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
 </script>
 <style>
 .onboarding-flag-grid [hidden]{display:none!important}
-.fb-stage{position:sticky;top:0;z-index:2;text-align:center;padding:8px;background:#0f2036;border-radius:14px}
-#onboardingFlagPreview svg{width:150px;height:150px}
-.fb-stage strong,.fb-stage em{display:block;color:#f2d89e;overflow-wrap:anywhere}.fb-stage em{font-size:12px;color:#aab9cf}
-.fb-tabs{display:flex;gap:4px;margin:10px 0;overflow-x:auto}
+.fb-stage{position:sticky;top:0;z-index:2;text-align:center;padding:10px;background:linear-gradient(145deg,#172b43,#0a1728);border:1px solid rgba(205,170,105,.3);border-radius:14px}
+#onboardingFlagPreview svg{width:156px;height:156px;filter:drop-shadow(0 8px 8px #0008)}
+.fb-stage strong,.fb-stage em{display:block;color:#f2d89e;overflow-wrap:anywhere}.fb-stage em{font-size:12px;color:#aab9cf;min-height:16px}
+.fb-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
 .fb-tabs button,.fb-choices button{border:1px solid #405675;background:#0d192b;color:#f4f6fb;border-radius:11px;cursor:pointer}
-.fb-tabs button{flex:1;padding:9px 6px;font-size:12px}
-.fb-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-.fb-choices button{min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;padding:4px}
-.fb-choices svg{width:100%!important;max-width:54px;height:54px!important}
-.fb-choices i{width:34px;height:34px;border-radius:50%;border:2px solid #fff6}
-.fb-tabs [aria-selected=true],.fb-choices [aria-pressed=true]{outline:2px solid #e8c477;background:#2a2a2a}
+.fb-tabs button{min-height:39px;padding:8px 4px;font-size:11px;font-weight:750}
+.fb-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fb-choices button{min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;padding:6px;min-width:0}
+.fb-choices svg{width:100%!important;max-width:62px;height:62px!important}
+.fb-choices i{width:34px;height:34px;border-radius:50%;border:2px solid #fff8;box-shadow:0 2px 6px #0008}
+.fb-tabs [aria-selected=true],.fb-choices [aria-pressed=true]{outline:2px solid #e8c477;background:#293b53}
 .fb-choices button:disabled{opacity:.25}
 .fb-random{width:100%;margin:10px 0}
+.fb-custom-colors{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.fb-custom-colors label{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid #405675;border-radius:11px;background:#0d192b;color:#e8dfcd;font-size:11px;font-weight:700}
+.fb-custom-colors input{width:38px;height:34px;padding:2px;border:0;background:transparent}
+.fb-identity{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.fb-identity label{display:flex;flex-direction:column;gap:5px;font-size:10px;color:#d9c49b;font-weight:800;letter-spacing:.06em;margin:0}
+.fb-identity label.wide{grid-column:1/-1}
+.fb-identity input{width:100%;min-width:0;min-height:43px;padding:10px;border-radius:10px;border:1px solid #526782;background:#0a1728;color:#f5f2eb;font-size:14px}
+.fb-section-note{font-size:11px;color:#aab9cf;margin:8px 2px 0;line-height:1.45}
+@media(max-width:360px){.fb-tabs button{font-size:10px}.fb-choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <script>
 (()=>{
  const q=s=>document.querySelector(s), el=k=>document.getElementById('onboardingFlag'+k);
- const tabs=q('.fb-tabs'), box=q('.fb-choices'); if(!tabs)return;
- const groups=[['Forme',['Shape']],['Couleurs',['Primary','Secondary']],['Symbole',['Symbol']],['Motif',['Pattern']],['Bordure',['Trim']]];
- let tab=0,n=0;
- const banner=()=>({shape:el('Shape').value,symbol:el('Symbol').value,primary:el('Primary').value,secondary:el('Secondary').value,pattern:el('Pattern').value,trim:el('Trim').value,initials:el('Initials').value});
- // identifiants uniques : plusieurs drapeaux sur la même page ne se mélangent pas
- const art=b=>{const u='fb'+(n++);return flagSvg(b).replace(/id="(cloth|shine|flagClip)"/g,'id="'+u+'$1"').replace(/url\(#(cloth|shine|flagClip)\)/g,'url(#'+u+'$1)')};
- ['Shape','Symbol','Primary','Secondary'].forEach(k=>el(k).closest('label').hidden=true);
+ const tabs=q('.fb-tabs'), box=q('.fb-choices');
+ if(!tabs||!box||!window.flagSvg)return;
+ const groups=[
+  ['Formes',['Shape']],['Couleurs',['Primary','Secondary']],['Symboles',['Symbol']],
+  ['Motifs',['Pattern']],['Bordures',['Trim']],['Ornements',['Ornament']]
+ ];
+ let tab=0,renderId=0;
+ const banner=()=>({shape:el('Shape').value,symbol:el('Symbol').value,primary:el('Primary').value,secondary:el('Secondary').value,pattern:el('Pattern').value,trim:el('Trim').value,ornament:el('Ornament').value,initials:el('Initials').value});
+ const art=b=>{const u='fb'+(++renderId);return flagSvg(b).replace(/id="(cloth|shine|flagClip)"/g,'id="'+u+'$1"').replace(/url\(#(cloth|shine|flagClip)\)/g,'url(#'+u+'$1)')};
+ ['Shape','Symbol','Primary','Secondary','Pattern','Trim','Ornament'].forEach(k=>{const label=el(k)?.closest('label');if(label)label.hidden=true;});
+ function addOption(select,value,label){if(![...select.options].some(o=>o.value.toLowerCase()===value.toLowerCase())){const o=document.createElement('option');o.value=value;o.textContent=label||value;select.append(o)}}
  function render(){
-  if(el('Primary').value===el('Secondary').value) el('Secondary').value=[...el('Secondary').options].find(o=>o.value!==el('Primary').value).value;
+  if(el('Primary').value.toLowerCase()===el('Secondary').value.toLowerCase()){
+   const alternative=[...el('Secondary').options].find(o=>o.value.toLowerCase()!==el('Primary').value.toLowerCase());
+   if(alternative)el('Secondary').value=alternative.value;
+  }
   q('#onboardingFlagPreview').innerHTML=art(banner());
-  q('#fbName').textContent=el('Clan').value||'Ton clan';
-  q('#fbMotto').textContent=el('Motto').value;
-  [...tabs.children].forEach((t,i)=>t.setAttribute('aria-selected',i===tab));
+  q('#fbName').textContent=el('Clan').value.trim()||'Ton clan';
+  q('#fbMotto').textContent=el('Motto').value.trim()||'Ta bannière, ton histoire';
+  [...tabs.children].forEach((t,i)=>t.setAttribute('aria-selected',String(i===tab)));
   box.innerHTML='';
   groups[tab][1].forEach(k=>{
-   if(tab===1){const h=document.createElement('b');h.style.gridColumn='1/-1';h.textContent=k==='Primary'?'Tissu':'Symbole et liseré';box.append(h)}
    [...el(k).options].forEach(o=>{
     const c=document.createElement('button');c.type='button';
     const label=k==='Symbol'?'':o.text;
-    c.setAttribute('aria-label',o.text);c.setAttribute('aria-pressed',o.value===el(k).value);
-    c.innerHTML=(tab===1?'<i style="background:'+o.value+'"></i>':art({...banner(),initials:'',[k.toLowerCase()]:o.value}))+'<span>'+label+'</span>';
-    c.disabled=k==='Secondary'&&o.value===el('Primary').value;
-    c.onclick=()=>{el(k).value=o.value;render()};
-    box.append(c);
+    c.setAttribute('aria-label',o.text);c.setAttribute('aria-pressed',String(o.value===el(k).value));
+    c.innerHTML=(k==='Primary'||k==='Secondary'?'<i style="background:'+o.value+'"></i>':art({...banner(),initials:'',[k.toLowerCase()]:o.value}))+'<span>'+label+'</span>';
+    c.disabled=k==='Secondary'&&o.value.toLowerCase()===el('Primary').value.toLowerCase();
+    c.addEventListener('click',()=>{el(k).value=o.value;render()});box.append(c);
    });
   });
+  if(tab===1){
+   const custom=document.createElement('div');custom.className='fb-custom-colors';custom.innerHTML='<label>Couleur personnalisée 1 <input id="fbPrimaryCustom" type="color" value="'+el('Primary').value+'"></label><label>Couleur personnalisée 2 <input id="fbSecondaryCustom" type="color" value="'+el('Secondary').value+'"></label>';
+   box.append(custom);
+   custom.querySelector('#fbPrimaryCustom').addEventListener('input',e=>{addOption(el('Primary'),e.target.value,'Personnalisée');el('Primary').value=e.target.value;render()});
+   custom.querySelector('#fbSecondaryCustom').addEventListener('input',e=>{addOption(el('Secondary'),e.target.value,'Personnalisée');el('Secondary').value=e.target.value;render()});
+   const note=document.createElement('p');note.className='fb-section-note';note.style.gridColumn='1/-1';note.textContent='Choisis deux couleurs différentes ou utilise les sélecteurs personnalisés.';box.append(note);
+  }
  }
- groups.forEach(([name],i)=>{const t=document.createElement('button');t.type='button';t.role='tab';t.textContent=name;t.onclick=()=>{tab=i;render()};tabs.append(t)});
+ groups.forEach(([name],i)=>{const t=document.createElement('button');t.type='button';t.setAttribute('role','tab');t.textContent=name;t.addEventListener('click',()=>{tab=i;render()});tabs.append(t)});
+ // Identity fields remain visible below the visual workshop and update the live preview.
+ const grid=q('.onboarding-flag-grid');
+ if(grid){
+  grid.className='fb-identity';
+  ['Shape','Symbol','Primary','Secondary','Pattern','Trim','Ornament'].forEach(k=>{const label=el(k)?.closest('label');if(label)label.remove()});
+  const motto=el('Motto').closest('label');if(motto)motto.classList.add('wide');
+  const initials=el('Initials').closest('label');if(initials)initials.querySelector('input').placeholder='Ex. LEO';
+ }
  ['Initials','Clan','Motto'].forEach(k=>el(k).addEventListener('input',render));
- q('.fb-random').onclick=()=>{['Shape','Symbol','Primary','Secondary','Pattern','Trim'].forEach(k=>{const o=el(k).options;el(k).value=o[Math.random()*o.length|0].value});render()};
+ q('.fb-random').addEventListener('click',()=>{
+  ['Shape','Symbol','Primary','Secondary','Pattern','Trim','Ornament'].forEach(k=>{const o=el(k).options;el(k).value=o[Math.floor(Math.random()*o.length)].value});
+  render();
+ });
  render();
 })();
 </script>
-</body></html>
