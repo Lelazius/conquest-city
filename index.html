@@ -970,7 +970,9 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
    <div class="profile-preview-heading">TON IDENTITÉ DE CONQUÉRANT</div>
    <h3>Crée ton premier étendard</h3>
    <p class="muted">Choisis tes couleurs, ton symbole et ton nom. Tu pourras tout modifier plus tard.</p>
-   <div class="onboarding-flag-preview" id="onboardingFlagPreview"><span id="onboardingFlagSymbol">🐺</span><small id="onboardingFlagInitials">ABC</small></div>
+   <div class="fb-stage"><div id="onboardingFlagPreview" aria-live="polite"></div><strong id="fbName"></strong><em id="fbMotto"></em></div>
+   <div class="fb-tabs" role="tablist"></div><div class="fb-choices"></div>
+   <button type="button" class="btn fb-random">Surprends-moi</button>
    <div class="onboarding-flag-grid">
     <label>FORME<select id="onboardingFlagShape"><option value="classic">Bannière classique</option><option value="pennant">Fanion</option><option value="shield">Blason</option><option value="swallow">Queue fourchue</option><option value="rounded">Bannière arrondie</option><option value="diamond">Losange</option></select></label>
     <label>SYMBOLE<select id="onboardingFlagSymbol"><option>🐺</option><option>🐉</option><option>🦁</option><option>🦅</option><option>🐦‍⬛</option><option>⚔️</option><option>🛡️</option><option>👑</option><option>🔥</option><option>☠️</option><option>⭐</option><option>🐻</option></select></label>
@@ -979,6 +981,8 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
     <label>INITIALES<input id="onboardingFlagInitials" maxlength="3" placeholder="ABC"></label>
     <label>NOM DE TON CLAN<input id="onboardingFlagClan" maxlength="18" placeholder="Les conquérants"></label>
     <label class="wide">DEVISE (FACULTATIF)<input id="onboardingFlagMotto" maxlength="32" placeholder="Unis dans la conquête"></label>
+    <select id="onboardingFlagPattern" hidden><option value="diagonal">Diagonales</option><option value="plain">Uni</option><option value="stripes">Rayures</option><option value="cross">Quadrillage</option><option value="diamonds">Losanges</option><option value="chevron">Chevrons</option></select>
+    <select id="onboardingFlagTrim" hidden><option value="gold">Or</option><option value="silver">Argent</option><option value="dark">Sombre</option><option value="double">Double</option><option value="runes">Runes</option></select>
    </div>
   </section>
   <button class="btn gold" type="submit" style="width:100%;margin-top:14px">Créer mon compte et mon étendard</button>
@@ -1143,17 +1147,7 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
   };
   return `<svg viewBox="0 0 100 100" role="img" aria-label="Emblème" style="width:54px;height:54px;filter:drop-shadow(0 2px 3px #0008)"><g fill="${color}" stroke="#392b1b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${paths[symbol]||paths['⭐']}</g></svg>`;
  }
- const onboardingFlagIds=['onboardingFlagShape','onboardingFlagSymbol','onboardingFlagPrimary','onboardingFlagSecondary','onboardingFlagInitials','onboardingFlagClan','onboardingFlagMotto'];
- function updateOnboardingFlag(){
-  const el=$('onboardingFlagPreview');if(!el)return;
-  const primary=$('onboardingFlagPrimary').value,secondary=$('onboardingFlagSecondary').value;
-  el.style.background=`linear-gradient(145deg,${primary} 0 50%,${secondary} 50% 100%)`;
-  el.style.borderColor=secondary;el.dataset.shape=$('onboardingFlagShape').value;
-  $('onboardingFlagSymbol').innerHTML=emblemArt($('onboardingFlagSymbol').value,'#f4d58b');
-  $('onboardingFlagInitials').textContent=$('onboardingFlagInitials').value.trim().slice(0,3).toUpperCase()||'✦';
- }
- onboardingFlagIds.forEach(id=>{const el=$(id);if(el){el.addEventListener('input',updateOnboardingFlag);el.addEventListener('change',updateOnboardingFlag);}});
- document.addEventListener('DOMContentLoaded',updateOnboardingFlag);
+
 
  const oldRenderStats=window.renderStats;
  document.addEventListener('DOMContentLoaded',showProfile);
@@ -1173,7 +1167,7 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
     symbol:$('onboardingFlagSymbol').value,
     primary:$('onboardingFlagPrimary').value,
     secondary:$('onboardingFlagSecondary').value,
-    pattern:'diagonal',trim:'gold',ornament:'none',
+    pattern:$('onboardingFlagPattern').value,trim:$('onboardingFlagTrim').value,ornament:'none',
     initials:$('onboardingFlagInitials').value.trim().slice(0,3).toUpperCase(),
     clan:$('onboardingFlagClan').value.trim().slice(0,18)||pseudo+' · Clan',
     motto:$('onboardingFlagMotto').value.trim().slice(0,32)
@@ -1885,6 +1879,57 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
    location.reload();
   }catch(error){alert('Impossible de créditer le pack testeur.');}
  });
+})();
+</script>
+<style>
+.fb-stage{position:sticky;top:0;z-index:2;text-align:center;padding:8px;background:#0f2036;border-radius:14px}
+#onboardingFlagPreview svg{width:150px;height:150px}
+.fb-stage strong,.fb-stage em{display:block;color:#f2d89e;overflow-wrap:anywhere}.fb-stage em{font-size:12px;color:#aab9cf}
+.fb-tabs{display:flex;gap:4px;margin:10px 0;overflow-x:auto}
+.fb-tabs button,.fb-choices button{border:1px solid #405675;background:#0d192b;color:#f4f6fb;border-radius:11px;cursor:pointer}
+.fb-tabs button{flex:1;padding:9px 6px;font-size:12px}
+.fb-choices{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.fb-choices button{min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;padding:4px}
+.fb-choices svg{width:48px!important;height:48px!important}
+.fb-choices i{width:34px;height:34px;border-radius:50%;border:2px solid #fff6}
+.fb-tabs [aria-selected=true],.fb-choices [aria-pressed=true]{outline:2px solid #e8c477;background:#2a2a2a}
+.fb-choices button:disabled{opacity:.25}
+.fb-random{width:100%;margin:10px 0}
+</style>
+<script>
+(()=>{
+ const q=s=>document.querySelector(s), el=k=>document.getElementById('onboardingFlag'+k);
+ const tabs=q('.fb-tabs'), box=q('.fb-choices'); if(!tabs)return;
+ const groups=[['Forme',['Shape']],['Couleurs',['Primary','Secondary']],['Symbole',['Symbol']],['Motif',['Pattern']],['Bordure',['Trim']]];
+ let tab=0,n=0;
+ const banner=()=>({shape:el('Shape').value,symbol:el('Symbol').value,primary:el('Primary').value,secondary:el('Secondary').value,pattern:el('Pattern').value,trim:el('Trim').value,initials:el('Initials').value});
+ // identifiants uniques : plusieurs drapeaux sur la même page ne se mélangent pas
+ const art=b=>{const u='fb'+(n++);return flagSvg(b).replace(/id="(cloth|shine|flagClip)"/g,'id="'+u+'$1"').replace(/url\(#(cloth|shine|flagClip)\)/g,'url(#'+u+'$1)')};
+ ['Shape','Symbol','Primary','Secondary'].forEach(k=>el(k).closest('label').hidden=true);
+ function render(){
+  if(el('Primary').value===el('Secondary').value) el('Secondary').value=[...el('Secondary').options].find(o=>o.value!==el('Primary').value).value;
+  q('#onboardingFlagPreview').innerHTML=art(banner());
+  q('#fbName').textContent=el('Clan').value||'Ton clan';
+  q('#fbMotto').textContent=el('Motto').value;
+  [...tabs.children].forEach((t,i)=>t.setAttribute('aria-selected',i===tab));
+  box.innerHTML='';
+  groups[tab][1].forEach(k=>{
+   if(tab===1){const h=document.createElement('b');h.style.gridColumn='1/-1';h.textContent=k==='Primary'?'Tissu':'Symbole et liseré';box.append(h)}
+   [...el(k).options].forEach(o=>{
+    const c=document.createElement('button');c.type='button';
+    const label=k==='Symbol'?'':o.text;
+    c.setAttribute('aria-label',o.text);c.setAttribute('aria-pressed',o.value===el(k).value);
+    c.innerHTML=(tab===1?'<i style="background:'+o.value+'"></i>':art({...banner(),initials:'',[k.toLowerCase()]:o.value}))+'<span>'+label+'</span>';
+    c.disabled=k==='Secondary'&&o.value===el('Primary').value;
+    c.onclick=()=>{el(k).value=o.value;render()};
+    box.append(c);
+   });
+  });
+ }
+ groups.forEach(([name],i)=>{const t=document.createElement('button');t.type='button';t.role='tab';t.textContent=name;t.onclick=()=>{tab=i;render()};tabs.append(t)});
+ ['Initials','Clan','Motto'].forEach(k=>el(k).addEventListener('input',render));
+ q('.fb-random').onclick=()=>{['Shape','Symbol','Primary','Secondary','Pattern','Trim'].forEach(k=>{const o=el(k).options;el(k).value=o[Math.random()*o.length|0].value});render()};
+ render();
 })();
 </script>
 </body></html>
