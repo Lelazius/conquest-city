@@ -825,7 +825,7 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
 </style>
 </head>
 <body>
-<header><div><div class="brand">CONQUEST <span>CITY</span></div><div class="sub">V1.2.2 · HÉROS SIMPLIFIÉ & ÉTENDARD</div></div><div class="tag">BÊTA GPS</div></header>
+<header><div><div class="brand">CONQUEST <span>CITY</span></div><div class="sub">V1.2.6 · HÉROS SIMPLIFIÉ & ÉTENDARD</div></div><div class="tag">BÊTA GPS</div></header>
 <main>
 <div class="mapwrap"><div id="map"></div><div class="loading" id="loading">Génération des territoires depuis OpenStreetMap…<br>Patiente quelques secondes.</div></div>
 <div class="mapnote" id="mapnote">CONQUEST CITY est actuellement limitée à la ville de Haguenau. Chaque cercle coloré représente un objectif photo indépendant et sa zone de capture. Appuie dessus pour voir ses récompenses.</div>
@@ -1952,9 +1952,33 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
  ids.forEach(k=>{const node=$('onboardingFlag'+k);if(node){node.closest('label')?.removeAttribute('hidden');node.addEventListener('input',render);node.addEventListener('change',render)}});
  ['Shape','Symbol','Primary','Secondary'].forEach(k=>{const node=$('onboardingFlag'+k);if(node)node.closest('label')?.style.setProperty('display','flex')});
  const random=$('.fb-random');
- if(random)random.addEventListener('click',()=>{
-  ['Shape','Symbol','Primary','Secondary'].forEach(k=>{const node=$('onboardingFlag'+k);if(node?.options?.length)node.selectedIndex=Math.floor(Math.random()*node.options.length)});render();
- });
+ // Suggestions prédéfinies : chaque appui donne un étendard réellement différent.
+ const bannerIdeas=[
+  {Shape:'shield',Symbol:'🦁',Primary:'#c93442',Secondary:'#f4c542'},
+  {Shape:'pennant',Symbol:'🐉',Primary:'#202735',Secondary:'#d49a22'},
+  {Shape:'swallow',Symbol:'🐺',Primary:'#23865b',Secondary:'#f4f7fb'},
+  {Shape:'diamond',Symbol:'🦅',Primary:'#7046a8',Secondary:'#f4c542'},
+  {Shape:'classic',Symbol:'⚔️',Primary:'#168b9b',Secondary:'#d8d0bd'},
+  {Shape:'wavy',Symbol:'🐻',Primary:'#7b263a',Secondary:'#f4f7fb'},
+  {Shape:'cross',Symbol:'👑',Primary:'#d49a22',Secondary:'#202735'},
+  {Shape:'rounded',Symbol:'🐦‍⬛',Primary:'#52677f',Secondary:'#e87527'}
+ ];
+ let ideaIndex=-1;
+ if(random){
+  random.addEventListener('click',()=>{
+   ideaIndex=(ideaIndex+1)%bannerIdeas.length;
+   const idea=bannerIdeas[ideaIndex];
+   Object.entries(idea).forEach(([key,val])=>{
+    const node=$('onboardingFlag'+key);
+    if(!node)return;
+    const option=Array.from(node.options||[]).find(o=>o.value===val);
+    if(option)node.value=val;
+   });
+   render();
+   random.textContent='Encore une idée';
+   random.setAttribute('aria-label','Afficher une autre proposition d’étendard');
+  });
+ }
  render();
 })();
 </script>
