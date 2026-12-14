@@ -956,7 +956,7 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
 </section>
 <section class="panel hidden" id="leaderboardPanel"><h2>🏅 Classement des conquérants</h2><p class="muted">Le classement mondial apparaîtra lorsque les comptes joueurs et le serveur multijoueur seront activés. Pour le moment, voici tes statistiques locales.</p><div id="leaderboardList"></div><div class="notice">Les scores affichés ici ne sont pas encore comparés aux autres joueurs : aucune donnée de joueur fictif n'est ajoutée.</div></section>
 <section class="panel" id="activityPanel"><h2>🏆 Activité</h2><div id="activityList" class="muted">Aucune conquête pour le moment.</div></section>
-<div class="notice">Bêta V1.2.4 : héros à apparence de départ fixe, compagnon visible et étendard personnalisable en profondeur. Zones de conquête limitées à Haguenau ; photo et présence GPS requises. Profil, progression, inventaire et étendard restent enregistrés localement sur cet appareil en attendant le multijoueur.</div>
+<div class="notice">Bêta V1.2.7 : héros à apparence de départ fixe, compagnon visible et étendard personnalisable en profondeur. Zones de conquête limitées à Haguenau ; photo et présence GPS requises. Profil, progression, inventaire et étendard restent enregistrés localement sur cet appareil en attendant le multijoueur.</div>
 </main>
 
 
@@ -990,9 +990,9 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
     <label>INITIALES<input id="onboardingFlagInitials" maxlength="3" placeholder="ABC"></label>
     <label>NOM DE TON CLAN<input id="onboardingFlagClan" maxlength="18" placeholder="Les conquérants"></label>
     <label class="wide">DEVISE (FACULTATIF)<input id="onboardingFlagMotto" maxlength="32" placeholder="Unis dans la conquête"></label>
-    <select id="onboardingFlagPattern" hidden><option value="diagonal">Diagonales</option><option value="plain">Uni</option><option value="stripes">Rayures</option><option value="cross">Quadrillage</option><option value="diamonds">Losanges</option><option value="chevron">Chevrons</option></select>
-    <select id="onboardingFlagTrim" hidden><option value="gold">Or royal</option><option value="silver">Argent</option><option value="dark">Noir forgé</option><option value="double">Double liseré</option><option value="runes">Runes</option><option value="none">Sans bordure</option></select>
-    <select id="onboardingFlagOrnament" hidden><option value="none">Aucun ornement</option><option value="crown">Couronne</option><option value="wings">Ailes</option><option value="flames">Flammes</option><option value="stars">Étoiles</option><option value="laurel">Lauriers</option></select>
+    <label>MOTIF DU TISSU<select id="onboardingFlagPattern"><option value="diagonal">Diagonales</option><option value="plain">Uni</option><option value="stripes">Rayures</option><option value="cross">Quadrillage</option><option value="diamonds">Losanges</option><option value="chevron">Chevrons</option></select></label>
+    <label>BORDURE<select id="onboardingFlagTrim"><option value="gold">Or royal</option><option value="silver">Argent</option><option value="dark">Noir forgé</option><option value="double">Double liseré</option><option value="runes">Runes</option><option value="none">Sans bordure</option></select></label>
+    <label>ORNEMENT<select id="onboardingFlagOrnament"><option value="none">Aucun ornement</option><option value="crown">Couronne</option><option value="wings">Ailes</option><option value="flames">Flammes</option><option value="stars">Étoiles</option><option value="laurel">Lauriers</option></select></label>
    </div>
   </section>
   <button class="btn gold" type="submit" style="width:100%;margin-top:14px">Créer mon compte et mon étendard</button>
@@ -1920,7 +1920,7 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
 <script>
 (()=>{
  const $=id=>document.getElementById(id);
- const ids=['Shape','Symbol','Primary','Secondary','Initials','Clan','Motto'];
+ const ids=['Shape','Symbol','Primary','Secondary','Pattern','Trim','Ornament','Initials','Clan','Motto'];
  const preview=$('onboardingFlagPreview');
  const value=k=>$('onboardingFlag'+k)?.value||'';
  const banner=()=>({
@@ -1951,17 +1951,17 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
  if(grid){grid.style.display='grid';grid.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';grid.style.gap='10px';}
  ids.forEach(k=>{const node=$('onboardingFlag'+k);if(node){node.closest('label')?.removeAttribute('hidden');node.addEventListener('input',render);node.addEventListener('change',render)}});
  ['Shape','Symbol','Primary','Secondary'].forEach(k=>{const node=$('onboardingFlag'+k);if(node)node.closest('label')?.style.setProperty('display','flex')});
- const random=$('.fb-random');
+ const random=document.querySelector('.fb-random');
  // Suggestions prédéfinies : chaque appui donne un étendard réellement différent.
  const bannerIdeas=[
-  {Shape:'shield',Symbol:'🦁',Primary:'#c93442',Secondary:'#f4c542'},
-  {Shape:'pennant',Symbol:'🐉',Primary:'#202735',Secondary:'#d49a22'},
-  {Shape:'swallow',Symbol:'🐺',Primary:'#23865b',Secondary:'#f4f7fb'},
-  {Shape:'diamond',Symbol:'🦅',Primary:'#7046a8',Secondary:'#f4c542'},
-  {Shape:'classic',Symbol:'⚔️',Primary:'#168b9b',Secondary:'#d8d0bd'},
-  {Shape:'wavy',Symbol:'🐻',Primary:'#7b263a',Secondary:'#f4f7fb'},
-  {Shape:'cross',Symbol:'👑',Primary:'#d49a22',Secondary:'#202735'},
-  {Shape:'rounded',Symbol:'🐦‍⬛',Primary:'#52677f',Secondary:'#e87527'}
+  {Shape:'shield',Symbol:'🦁',Primary:'#c93442',Secondary:'#f4c542',Pattern:'diagonal',Trim:'gold',Ornament:'crown'},
+  {Shape:'pennant',Symbol:'🐉',Primary:'#202735',Secondary:'#d49a22',Pattern:'chevron',Trim:'runes',Ornament:'flames'},
+  {Shape:'swallow',Symbol:'🐺',Primary:'#23865b',Secondary:'#f4f7fb',Pattern:'stripes',Trim:'silver',Ornament:'wings'},
+  {Shape:'diamond',Symbol:'🦅',Primary:'#7046a8',Secondary:'#f4c542',Pattern:'diamonds',Trim:'double',Ornament:'stars'},
+  {Shape:'classic',Symbol:'⚔️',Primary:'#168b9b',Secondary:'#d8d0bd',Pattern:'cross',Trim:'dark',Ornament:'laurel'},
+  {Shape:'wavy',Symbol:'🐻',Primary:'#7b263a',Secondary:'#f4f7fb',Pattern:'plain',Trim:'silver',Ornament:'crown'},
+  {Shape:'cross',Symbol:'👑',Primary:'#d49a22',Secondary:'#202735',Pattern:'diagonal',Trim:'runes',Ornament:'wings'},
+  {Shape:'rounded',Symbol:'🐦‍⬛',Primary:'#52677f',Secondary:'#e87527',Pattern:'stripes',Trim:'gold',Ornament:'stars'}
  ];
  let ideaIndex=-1;
  if(random){
