@@ -814,6 +814,15 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
 @media(max-width:430px){#characterAvatar .hero-stage .hero-companion-slot.pet-size-huge{--pet-width:235px!important;--pet-height:305px!important;right:-2%!important}#characterAvatar .hero-stage .companion-pet_dragon_ancient .companion-creature{transform:translateX(-5%) scale(1.18)!important}}
 
 </style>
+
+<style>
+.onboarding-flag-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin-top:12px!important}
+.onboarding-flag-grid>label{display:flex!important;flex-direction:column;gap:6px;min-width:0;color:#d9c49b;font-size:11px;font-weight:800;letter-spacing:.7px}
+.onboarding-flag-grid>label.wide{grid-column:1/-1}
+.onboarding-flag-grid select,.onboarding-flag-grid input{width:100%;min-width:0;min-height:44px;padding:10px;border:1px solid #526782;border-radius:11px;background:#0a1728;color:#f5f2eb;font-size:14px}
+.fb-tabs,.fb-choices{display:none!important}
+@media(max-width:360px){.onboarding-flag-grid{grid-template-columns:1fr!important}}
+</style>
 </head>
 <body>
 <header><div><div class="brand">CONQUEST <span>CITY</span></div><div class="sub">V1.2.2 · HÉROS SIMPLIFIÉ & ÉTENDARD</div></div><div class="tag">BÊTA GPS</div></header>
@@ -1910,92 +1919,41 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
 </style>
 <script>
 (()=>{
- const q=s=>document.querySelector(s), el=k=>document.getElementById('onboardingFlag'+k);
- const tabs=q('.fb-tabs'), box=q('.fb-choices'), preview=q('#onboardingFlagPreview');
- if(!tabs||!box||!preview)return;
- const groups=[
-  ['Formes',['Shape']],['Couleurs',['Primary','Secondary']],['Symboles',['Symbol']],
-  ['Motifs',['Pattern']],['Bordures',['Trim']],['Ornements',['Ornament']]
- ];
- let tab=0,renderId=0;
- const fields=['Shape','Symbol','Primary','Secondary','Pattern','Trim','Ornament','Initials','Clan','Motto'];
- const banner=()=>Object.fromEntries(fields.map(k=>[k.toLowerCase(),el(k)?.value||'']));
- const fallbackArt=b=>{
-  const shapes={
-   '🐺':'<path d="M50 12 35 25 19 18 24 48 31 68 50 88 69 68 76 48 81 18 65 25Z"/><path d="M36 49l9 5 5-4 5 4 9-5-5 17-9 7-9-7Z" fill="#17243a"/>',
-   '🐉':'<path d="M20 70Q10 42 39 33L27 14 54 25Q70 8 82 25L73 44Q91 62 62 76L51 91 43 73 31 87Z"/><path d="M43 40l12 5-10 7-9-6Z" fill="#17243a"/>',
-   '🦁':'<path d="M50 8l12 13 18-1-2 18 13 12-13 13 2 18-18-1-12 13-12-13-18 1 2-18L9 50l13-12-2-18 18 1Z"/><path d="M34 38l16 7 16-7-5 26-11 9-11-9Z" fill="#17243a"/>',
-   '🦅':'<path d="M50 15 62 39 92 22 75 54 91 72 60 66 50 90 40 66 9 72 25 54 8 22 38 39Z"/>',
-   '🐦‍⬛':'<path d="M19 76Q17 30 60 20L82 11 73 34Q90 57 62 76L49 91 42 73Z"/><path d="m66 42 27 7-25 7Z" fill="#17243a"/>',
-   '⚔️':'<path d="M22 12l10-6 39 62-9 8Z"/><path d="M78 12l-10-6-39 62 9 8Z"/><path d="M12 69l19 17-7 7L5 76Zm76 0L69 86l7 7 19-17Z"/>',
-   '🛡️':'<path d="M50 8 86 21 82 58Q73 80 50 94 27 80 18 58L14 21Z"/><path d="M50 19v65M24 42h52" stroke="#17243a" stroke-width="7" fill="none"/>',
-   '👑':'<path d="m12 30 23 17 15-31 15 31 23-17-8 49H20Z"/><path d="M20 86h60" stroke="#17243a" stroke-width="6"/>',
-   '🔥':'<path d="M52 8Q66 34 57 42Q79 30 76 56Q75 84 50 91Q23 85 23 59Q22 43 39 27Q37 49 48 52Q58 39 52 8Z"/>',
-   '☠️':'<path d="M50 12Q18 12 18 47Q18 65 33 72v17h12V77h10v12h12V72Q82 65 82 47Q82 12 50 12Z"/><circle cx="38" cy="48" r="8" fill="#17243a"/><circle cx="62" cy="48" r="8" fill="#17243a"/>',
-   '⭐':'<path d="m50 7 12 29 31 3-24 20 8 31-27-17-27 17 8-31L7 39l31-3Z"/>',
-   '🐻':'<circle cx="31" cy="28" r="15"/><circle cx="69" cy="28" r="15"/><path d="M50 15Q18 15 19 54Q19 83 50 89Q81 83 81 54Q82 15 50 15Z"/>'
-  };
-  const path=({classic:'M12 5H88V88L12 78Z',pennant:'M12 5H88V78L50 65L12 78Z',shield:'M12 5H88V48Q84 78 50 95Q16 78 12 48Z',swallow:'M12 5H88V78L68 64L50 78L32 64L12 78Z',rounded:'M18 5H82Q90 5 90 14V86H10V14Q10 5 18 5Z',diamond:'M50 3L91 48L50 94L9 48Z',cross:'M36 5H64V34H91V62H64V91H36V62H9V34H36Z',pennon:'M12 5H88L50 94Z',wavy:'M12 5H88V88H12Z'})[b.shape]||'M12 5H88V88L12 78Z';
-  const p=b.primary||'#2785f5',c=b.secondary||'#f4f7fb',symbol=b.symbol||'⭐';
-  const emblem=paths[symbol]||paths['⭐'];
-  const initials=String(b.initials||'').slice(0,3).toUpperCase();
-  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Étendard"><defs><clipPath id="fbclip"><path d="${path}"/></clipPath></defs><path d="${path}" fill="${p}" stroke="${c}" stroke-width="5"/><g clip-path="url(#fbclip)"><path d="M-5 90L105 -5" stroke="${c}" stroke-width="15" opacity=".25"/><circle cx="50" cy="44" r="27" fill="${c}" opacity=".18"/><g transform="translate(50 43) scale(.48)" fill="${c}" stroke="#342719" stroke-width="4" stroke-linejoin="round">${emblem}</g></g><path d="${path}" fill="none" stroke="#e8bd62" stroke-width="2.5"/>${initials?`<text x="50" y="88" text-anchor="middle" font-size="10" font-weight="900" fill="${c}" stroke="#17243a" stroke-width="1" paint-order="stroke">${initials}</text>`:''}</svg>`;
- };
- const art=b=>{
-  try{
-   if(typeof window.flagSvg==='function'){
-    const svg=window.flagSvg(b);
-    if(typeof svg==='string'&&svg.includes('<svg'))return svg.replace(/id="(cloth|shine|flagClip)"/g,(_,id)=>`id="fb${++renderId}${id}"`).replace(/url\(#(cloth|shine|flagClip)\)/g,(_,id)=>`url(#fb${renderId}${id})`);
-   }
-  }catch(e){}
-  return fallbackArt(b);
- };
- ['Shape','Symbol','Primary','Secondary','Pattern','Trim','Ornament'].forEach(k=>{const label=el(k)?.closest('label');if(label)label.hidden=true;});
- function addOption(select,value,label){if(select&&![...select.options].some(o=>o.value.toLowerCase()===value.toLowerCase())){const o=document.createElement('option');o.value=value;o.textContent=label||value;select.append(o)}}
+ const $=id=>document.getElementById(id);
+ const ids=['Shape','Symbol','Primary','Secondary','Initials','Clan','Motto'];
+ const preview=$('onboardingFlagPreview');
+ const value=k=>$('onboardingFlag'+k)?.value||'';
+ const banner=()=>({
+  shape:value('Shape')||'shield',symbol:value('Symbol')||'⭐',
+  primary:value('Primary')||'#2785f5',secondary:value('Secondary')||'#f4f7fb',
+  pattern:$('onboardingFlagPattern')?.value||'diagonal',
+  trim:$('onboardingFlagTrim')?.value||'gold',
+  ornament:$('onboardingFlagOrnament')?.value||'none',
+  initials:value('Initials').trim().slice(0,3).toUpperCase(),
+  clan:value('Clan').trim().slice(0,18),motto:value('Motto').trim().slice(0,32)
+ });
+ function fallback(b){
+  const shapes={classic:'M12 5H88V88L12 78Z',pennant:'M12 5H88V78L50 65L12 78Z',shield:'M12 5H88V48Q84 78 50 95Q16 78 12 48Z',swallow:'M12 5H88V78L68 64L50 78L32 64L12 78Z',rounded:'M18 5H82Q90 5 90 14V86H10V14Q10 5 18 5Z',diamond:'M50 3L91 48L50 94L9 48Z',cross:'M36 5H64V34H91V62H64V91H36V62H9V34H36Z',pennon:'M12 5H88L50 94Z',wavy:'M12 5H88V88H12Z'};
+  const symbols={'🐺':'<path d="M50 8 34 25 17 18 25 49 32 70 50 91 68 70 75 49 83 18 66 25Z"/><path d="M36 48l9 5 5-4 5 4 9-5-5 18-9 7-9-7Z" fill="#17243a"/>','🐉':'<path d="M18 72Q8 48 29 37L18 17 43 26Q57 8 73 24L89 18 79 42Q92 59 70 68L57 89 49 72 35 88Z"/>','🦁':'<circle cx="50" cy="50" r="39"/><path d="M50 20 65 29 72 44 68 67 50 82 32 67 28 44 35 29Z" fill="#17243a"/><path d="m35 45 9 5 6-4 6 4 9-5-4 19-11 9-11-9Z"/>','🦅':'<path d="M50 12 62 38 94 20 76 54 92 76 60 67 50 92 40 67 8 76 24 54 6 20 38 38Z"/>','🐦‍⬛':'<path d="M18 75Q18 29 62 20L81 12 74 31Q92 55 65 75L49 90 43 72Z"/><path d="m67 40 25 8-24 7Z" fill="#17243a"/>','⚔️':'<path d="m22 13 10-6 39 62-9 8Z M78 13l-10-6-39 62 9 8Z"/><path d="m17 68 15 15-7 7-15-15Zm66 0L68 83l7 7 15-15Z"/>','🛡️':'<path d="M50 8 86 21 82 58Q73 80 50 94 27 80 18 58L14 21Z"/><path d="M50 18v65M24 39h52" fill="none" stroke="#17243a" stroke-width="7"/>','👑':'<path d="m12 30 23 17 15-31 15 31 23-17-8 49H20Z"/><path d="M20 86h60" stroke="#17243a" stroke-width="6"/>','🔥':'<path d="M52 8Q66 34 57 42Q79 30 76 56Q75 84 50 91Q23 85 23 59Q22 43 39 27Q37 49 48 52Q58 39 52 8Z"/>','☠️':'<path d="M50 12Q18 12 18 47Q18 65 33 72v17h12V77h10v12h12V72Q82 65 82 47Q82 12 50 12Z"/><circle cx="38" cy="48" r="8" fill="#17243a"/><circle cx="62" cy="48" r="8" fill="#17243a"/>','⭐':'<path d="m50 7 12 29 31 3-24 20 8 31-27-17-27 17 8-31L7 39l31-3Z"/>','🐻':'<circle cx="31" cy="28" r="15"/><circle cx="69" cy="28" r="15"/><path d="M50 15Q18 15 19 54Q19 83 50 89Q81 83 81 54Q82 15 50 15Z"/>'};
+  const shape=shapes[b.shape]||shapes.shield, emblem=symbols[b.symbol]||symbols['⭐'];
+  const initials=b.initials?`<text x="50" y="88" text-anchor="middle" font-size="10" font-weight="900" fill="${b.secondary}" stroke="#17243a" stroke-width="1" paint-order="stroke">${b.initials}</text>`:'';
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="onbClip"><path d="${shape}"/></clipPath></defs><path d="${shape}" fill="${b.primary}" stroke="#e8bd62" stroke-width="4"/><g clip-path="url(#onbClip)"><path d="M-5 90L105 -5" stroke="${b.secondary}" stroke-width="15" opacity=".28"/><g transform="translate(50 44) scale(.48)" fill="${b.secondary}" stroke="#392b1b" stroke-width="4" stroke-linejoin="round">${emblem}</g></g><path d="${shape}" fill="none" stroke="#f5d99b" stroke-width="2"/>${initials}</svg>`;
+ }
  function render(){
-  try{
-   const b=banner();
-   if(b.primary.toLowerCase()===b.secondary.toLowerCase()){
-    const alternative=[...el('Secondary').options].find(o=>o.value.toLowerCase()!==b.primary.toLowerCase());
-    if(alternative)el('Secondary').value=alternative.value;
-   }
-   preview.innerHTML=art(banner());
-   q('#fbName').textContent=el('Clan').value.trim()||'Ton clan';
-   q('#fbMotto').textContent=el('Motto').value.trim()||'Ta bannière, ton histoire';
-   [...tabs.children].forEach((t,i)=>t.setAttribute('aria-selected',String(i===tab)));
-   box.innerHTML='';
-   groups[tab][1].forEach(k=>{
-    [...el(k).options].forEach(o=>{
-     const c=document.createElement('button');c.type='button';
-     c.setAttribute('aria-label',o.text);c.setAttribute('aria-pressed',String(o.value===el(k).value));
-     c.innerHTML=(k==='Primary'||k==='Secondary'?'<i style="background:'+o.value+'"></i>':art({...banner(),[k.toLowerCase()]:o.value}))+'<span>'+(k==='Symbol'?'':o.text)+'</span>';
-     c.disabled=k==='Secondary'&&o.value.toLowerCase()===el('Primary').value.toLowerCase();
-     c.addEventListener('click',()=>{el(k).value=o.value;render()});box.append(c);
-    });
-   });
-   if(tab===1){
-    const custom=document.createElement('div');custom.className='fb-custom-colors';custom.innerHTML='<label>Couleur personnalisée 1 <input id="fbPrimaryCustom" type="color" value="'+el('Primary').value+'"></label><label>Couleur personnalisée 2 <input id="fbSecondaryCustom" type="color" value="'+el('Secondary').value+'"></label>';
-    box.append(custom);
-    custom.querySelector('#fbPrimaryCustom').addEventListener('input',e=>{addOption(el('Primary'),e.target.value,'Personnalisée');el('Primary').value=e.target.value;render()});
-    custom.querySelector('#fbSecondaryCustom').addEventListener('input',e=>{addOption(el('Secondary'),e.target.value,'Personnalisée');el('Secondary').value=e.target.value;render()});
-   }
-  }catch(err){
-   preview.innerHTML=fallbackArt(banner());
-   const name=q('#fbName');if(name)name.textContent=el('Clan')?.value.trim()||'Ton clan';
-  }
+  const b=banner();
+  try{preview.innerHTML=typeof window.flagSvg==='function'?window.flagSvg(b):fallback(b)}catch(e){preview.innerHTML=fallback(b)}
+  $('fbName').textContent=b.clan||'Ton clan';
+  $('fbMotto').textContent=b.motto||'Ta bannière, ton histoire';
  }
- groups.forEach(([name],i)=>{const t=document.createElement('button');t.type='button';t.setAttribute('role','tab');t.textContent=name;t.addEventListener('click',()=>{tab=i;render()});tabs.append(t)});
- const grid=q('.onboarding-flag-grid');
- if(grid){
-  grid.className='fb-identity';
-  ['Shape','Symbol','Primary','Secondary','Pattern','Trim','Ornament'].forEach(k=>{const label=el(k)?.closest('label');if(label)label.remove()});
-  const motto=el('Motto')?.closest('label');if(motto)motto.classList.add('wide');
-  const initials=el('Initials')?.closest('label');if(initials)initials.querySelector('input').placeholder='Ex. LEO';
- }
- ['Initials','Clan','Motto'].forEach(k=>el(k)?.addEventListener('input',render));
- q('.fb-random')?.addEventListener('click',()=>{
-  ['Shape','Symbol','Primary','Secondary','Pattern','Trim','Ornament'].forEach(k=>{const o=el(k)?.options;if(o?.length)el(k).value=o[Math.floor(Math.random()*o.length)].value});
-  render();
+ // Afficher les vrais contrôles natifs : plus fiables que les boutons générés sur iOS.
+ document.querySelectorAll('.fb-tabs,.fb-choices').forEach(n=>n.style.display='none');
+ const grid=document.querySelector('.onboarding-flag-grid');
+ if(grid){grid.style.display='grid';grid.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';grid.style.gap='10px';}
+ ids.forEach(k=>{const node=$('onboardingFlag'+k);if(node){node.closest('label')?.removeAttribute('hidden');node.addEventListener('input',render);node.addEventListener('change',render)}});
+ ['Shape','Symbol','Primary','Secondary'].forEach(k=>{const node=$('onboardingFlag'+k);if(node)node.closest('label')?.style.setProperty('display','flex')});
+ const random=$('.fb-random');
+ if(random)random.addEventListener('click',()=>{
+  ['Shape','Symbol','Primary','Secondary'].forEach(k=>{const node=$('onboardingFlag'+k);if(node?.options?.length)node.selectedIndex=Math.floor(Math.random()*node.options.length)});render();
  });
  render();
 })();
