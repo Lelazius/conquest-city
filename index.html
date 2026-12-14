@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1220"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>CONQUEST CITY — V1.1.6</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1220"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>CONQUEST CITY — V1.2.3</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{--bg:#0b1220;--panel:#111c2d;--panel2:#17243a;--line:#26364d;--muted:#9aa9bd;--blue:#2785f5;--gold:#f4c542;--red:#e85b63;--green:#32b879}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f7fb;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{position:sticky;top:0;z-index:500;background:#101a2a;border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:900;letter-spacing:1px;font-size:23px}.brand span{color:#4b9bff}.sub{color:var(--muted);font-size:13px;margin-top:3px}.tag{background:#493b18;color:#ffe19a;padding:8px 12px;border-radius:20px;font-size:12px;font-weight:800}main{max-width:820px;margin:auto;padding:12px 12px 100px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:23px;display:block;margin-top:3px}.mapwrap{position:relative}#map{height:48vh;min-height:340px;max-height:620px;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#d8dce1}.mapnote{color:var(--muted);font-size:13px;line-height:1.45;margin:10px 3px}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:12px 2px}.dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.btn{border:0;border-radius:14px;padding:15px 12px;background:var(--panel2);color:#f4f7fb;font-size:15px;font-weight:750;border:1px solid var(--line);cursor:pointer}.btn.primary{background:var(--blue);border-color:var(--blue)}.btn.gold{background:#6b5315;border-color:#947321;color:#ffe49b}.btn:disabled{opacity:.45}.panel{margin-top:12px}.panel h2{font-size:17px;margin:0 0 10px}.muted{color:var(--muted);font-size:13px;line-height:1.5}.pill{display:inline-block;background:#20324c;border:1px solid #304762;padding:6px 10px;border-radius:30px;font-size:12px;color:#c6d6ea}.territory{font-size:15px;font-weight:800;margin:8px 0}.mission-photo{width:100%;margin-top:10px;border:1px dashed #52657e;border-radius:12px;padding:12px;background:#0e1929;color:#dce7f5}.preview{display:none;width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:10px}.tabs{position:fixed;bottom:0;left:0;right:0;z-index:600;background:#101a2a;border-top:1px solid var(--line);padding:12px 8px calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-around}.tabs button{background:none;border:0;color:var(--muted);font-size:13px;font-weight:750;padding:6px}.tabs button.active{color:#fff}.activity{padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.loading{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#0b1220cc;color:white;border-radius:20px;z-index:400;text-align:center;padding:25px}.leaflet-container{font:14px -apple-system,BlinkMacSystemFont,sans-serif}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#142238;color:#fff}.leaflet-popup-content{margin:12px}.leaflet-control-zoom a{color:#111!important}.notice{padding:10px 12px;border-radius:12px;background:#1a2b43;color:#cbd9eb;font-size:13px;margin:10px 0}.hidden{display:none!important}
@@ -947,7 +947,7 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
 </section>
 <section class="panel hidden" id="leaderboardPanel"><h2>🏅 Classement des conquérants</h2><p class="muted">Le classement mondial apparaîtra lorsque les comptes joueurs et le serveur multijoueur seront activés. Pour le moment, voici tes statistiques locales.</p><div id="leaderboardList"></div><div class="notice">Les scores affichés ici ne sont pas encore comparés aux autres joueurs : aucune donnée de joueur fictif n'est ajoutée.</div></section>
 <section class="panel" id="activityPanel"><h2>🏆 Activité</h2><div id="activityList" class="muted">Aucune conquête pour le moment.</div></section>
-<div class="notice">Bêta V1.2.2 : héros à apparence de départ fixe, compagnon visible et étendard personnalisable en profondeur. Zones de conquête limitées à Haguenau ; photo et présence GPS requises. Profil, progression, inventaire et étendard restent enregistrés localement sur cet appareil en attendant le multijoueur.</div>
+<div class="notice">Bêta V1.2.3 : héros à apparence de départ fixe, compagnon visible et étendard personnalisable en profondeur. Zones de conquête limitées à Haguenau ; photo et présence GPS requises. Profil, progression, inventaire et étendard restent enregistrés localement sur cet appareil en attendant le multijoueur.</div>
 </main>
 
 
@@ -1911,57 +1911,90 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
 <script>
 (()=>{
  const q=s=>document.querySelector(s), el=k=>document.getElementById('onboardingFlag'+k);
- const tabs=q('.fb-tabs'), box=q('.fb-choices');
- if(!tabs||!box||!window.flagSvg)return;
+ const tabs=q('.fb-tabs'), box=q('.fb-choices'), preview=q('#onboardingFlagPreview');
+ if(!tabs||!box||!preview)return;
  const groups=[
   ['Formes',['Shape']],['Couleurs',['Primary','Secondary']],['Symboles',['Symbol']],
   ['Motifs',['Pattern']],['Bordures',['Trim']],['Ornements',['Ornament']]
  ];
  let tab=0,renderId=0;
- const banner=()=>({shape:el('Shape').value,symbol:el('Symbol').value,primary:el('Primary').value,secondary:el('Secondary').value,pattern:el('Pattern').value,trim:el('Trim').value,ornament:el('Ornament').value,initials:el('Initials').value});
- const art=b=>{const u='fb'+(++renderId);return flagSvg(b).replace(/id="(cloth|shine|flagClip)"/g,'id="'+u+'$1"').replace(/url\(#(cloth|shine|flagClip)\)/g,'url(#'+u+'$1)')};
+ const fields=['Shape','Symbol','Primary','Secondary','Pattern','Trim','Ornament','Initials','Clan','Motto'];
+ const banner=()=>Object.fromEntries(fields.map(k=>[k.toLowerCase(),el(k)?.value||'']));
+ const fallbackArt=b=>{
+  const shapes={
+   '🐺':'<path d="M50 12 35 25 19 18 24 48 31 68 50 88 69 68 76 48 81 18 65 25Z"/><path d="M36 49l9 5 5-4 5 4 9-5-5 17-9 7-9-7Z" fill="#17243a"/>',
+   '🐉':'<path d="M20 70Q10 42 39 33L27 14 54 25Q70 8 82 25L73 44Q91 62 62 76L51 91 43 73 31 87Z"/><path d="M43 40l12 5-10 7-9-6Z" fill="#17243a"/>',
+   '🦁':'<path d="M50 8l12 13 18-1-2 18 13 12-13 13 2 18-18-1-12 13-12-13-18 1 2-18L9 50l13-12-2-18 18 1Z"/><path d="M34 38l16 7 16-7-5 26-11 9-11-9Z" fill="#17243a"/>',
+   '🦅':'<path d="M50 15 62 39 92 22 75 54 91 72 60 66 50 90 40 66 9 72 25 54 8 22 38 39Z"/>',
+   '🐦‍⬛':'<path d="M19 76Q17 30 60 20L82 11 73 34Q90 57 62 76L49 91 42 73Z"/><path d="m66 42 27 7-25 7Z" fill="#17243a"/>',
+   '⚔️':'<path d="M22 12l10-6 39 62-9 8Z"/><path d="M78 12l-10-6-39 62 9 8Z"/><path d="M12 69l19 17-7 7L5 76Zm76 0L69 86l7 7 19-17Z"/>',
+   '🛡️':'<path d="M50 8 86 21 82 58Q73 80 50 94 27 80 18 58L14 21Z"/><path d="M50 19v65M24 42h52" stroke="#17243a" stroke-width="7" fill="none"/>',
+   '👑':'<path d="m12 30 23 17 15-31 15 31 23-17-8 49H20Z"/><path d="M20 86h60" stroke="#17243a" stroke-width="6"/>',
+   '🔥':'<path d="M52 8Q66 34 57 42Q79 30 76 56Q75 84 50 91Q23 85 23 59Q22 43 39 27Q37 49 48 52Q58 39 52 8Z"/>',
+   '☠️':'<path d="M50 12Q18 12 18 47Q18 65 33 72v17h12V77h10v12h12V72Q82 65 82 47Q82 12 50 12Z"/><circle cx="38" cy="48" r="8" fill="#17243a"/><circle cx="62" cy="48" r="8" fill="#17243a"/>',
+   '⭐':'<path d="m50 7 12 29 31 3-24 20 8 31-27-17-27 17 8-31L7 39l31-3Z"/>',
+   '🐻':'<circle cx="31" cy="28" r="15"/><circle cx="69" cy="28" r="15"/><path d="M50 15Q18 15 19 54Q19 83 50 89Q81 83 81 54Q82 15 50 15Z"/>'
+  };
+  const path=({classic:'M12 5H88V88L12 78Z',pennant:'M12 5H88V78L50 65L12 78Z',shield:'M12 5H88V48Q84 78 50 95Q16 78 12 48Z',swallow:'M12 5H88V78L68 64L50 78L32 64L12 78Z',rounded:'M18 5H82Q90 5 90 14V86H10V14Q10 5 18 5Z',diamond:'M50 3L91 48L50 94L9 48Z',cross:'M36 5H64V34H91V62H64V91H36V62H9V34H36Z',pennon:'M12 5H88L50 94Z',wavy:'M12 5H88V88H12Z'})[b.shape]||'M12 5H88V88L12 78Z';
+  const p=b.primary||'#2785f5',c=b.secondary||'#f4f7fb',symbol=b.symbol||'⭐';
+  const emblem=paths[symbol]||paths['⭐'];
+  const initials=String(b.initials||'').slice(0,3).toUpperCase();
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Étendard"><defs><clipPath id="fbclip"><path d="${path}"/></clipPath></defs><path d="${path}" fill="${p}" stroke="${c}" stroke-width="5"/><g clip-path="url(#fbclip)"><path d="M-5 90L105 -5" stroke="${c}" stroke-width="15" opacity=".25"/><circle cx="50" cy="44" r="27" fill="${c}" opacity=".18"/><g transform="translate(50 43) scale(.48)" fill="${c}" stroke="#342719" stroke-width="4" stroke-linejoin="round">${emblem}</g></g><path d="${path}" fill="none" stroke="#e8bd62" stroke-width="2.5"/>${initials?`<text x="50" y="88" text-anchor="middle" font-size="10" font-weight="900" fill="${c}" stroke="#17243a" stroke-width="1" paint-order="stroke">${initials}</text>`:''}</svg>`;
+ };
+ const art=b=>{
+  try{
+   if(typeof window.flagSvg==='function'){
+    const svg=window.flagSvg(b);
+    if(typeof svg==='string'&&svg.includes('<svg'))return svg.replace(/id="(cloth|shine|flagClip)"/g,(_,id)=>`id="fb${++renderId}${id}"`).replace(/url\(#(cloth|shine|flagClip)\)/g,(_,id)=>`url(#fb${renderId}${id})`);
+   }
+  }catch(e){}
+  return fallbackArt(b);
+ };
  ['Shape','Symbol','Primary','Secondary','Pattern','Trim','Ornament'].forEach(k=>{const label=el(k)?.closest('label');if(label)label.hidden=true;});
- function addOption(select,value,label){if(![...select.options].some(o=>o.value.toLowerCase()===value.toLowerCase())){const o=document.createElement('option');o.value=value;o.textContent=label||value;select.append(o)}}
+ function addOption(select,value,label){if(select&&![...select.options].some(o=>o.value.toLowerCase()===value.toLowerCase())){const o=document.createElement('option');o.value=value;o.textContent=label||value;select.append(o)}}
  function render(){
-  if(el('Primary').value.toLowerCase()===el('Secondary').value.toLowerCase()){
-   const alternative=[...el('Secondary').options].find(o=>o.value.toLowerCase()!==el('Primary').value.toLowerCase());
-   if(alternative)el('Secondary').value=alternative.value;
-  }
-  q('#onboardingFlagPreview').innerHTML=art(banner());
-  q('#fbName').textContent=el('Clan').value.trim()||'Ton clan';
-  q('#fbMotto').textContent=el('Motto').value.trim()||'Ta bannière, ton histoire';
-  [...tabs.children].forEach((t,i)=>t.setAttribute('aria-selected',String(i===tab)));
-  box.innerHTML='';
-  groups[tab][1].forEach(k=>{
-   [...el(k).options].forEach(o=>{
-    const c=document.createElement('button');c.type='button';
-    const label=k==='Symbol'?'':o.text;
-    c.setAttribute('aria-label',o.text);c.setAttribute('aria-pressed',String(o.value===el(k).value));
-    c.innerHTML=(k==='Primary'||k==='Secondary'?'<i style="background:'+o.value+'"></i>':art({...banner(),initials:'',[k.toLowerCase()]:o.value}))+'<span>'+label+'</span>';
-    c.disabled=k==='Secondary'&&o.value.toLowerCase()===el('Primary').value.toLowerCase();
-    c.addEventListener('click',()=>{el(k).value=o.value;render()});box.append(c);
+  try{
+   const b=banner();
+   if(b.primary.toLowerCase()===b.secondary.toLowerCase()){
+    const alternative=[...el('Secondary').options].find(o=>o.value.toLowerCase()!==b.primary.toLowerCase());
+    if(alternative)el('Secondary').value=alternative.value;
+   }
+   preview.innerHTML=art(banner());
+   q('#fbName').textContent=el('Clan').value.trim()||'Ton clan';
+   q('#fbMotto').textContent=el('Motto').value.trim()||'Ta bannière, ton histoire';
+   [...tabs.children].forEach((t,i)=>t.setAttribute('aria-selected',String(i===tab)));
+   box.innerHTML='';
+   groups[tab][1].forEach(k=>{
+    [...el(k).options].forEach(o=>{
+     const c=document.createElement('button');c.type='button';
+     c.setAttribute('aria-label',o.text);c.setAttribute('aria-pressed',String(o.value===el(k).value));
+     c.innerHTML=(k==='Primary'||k==='Secondary'?'<i style="background:'+o.value+'"></i>':art({...banner(),[k.toLowerCase()]:o.value}))+'<span>'+(k==='Symbol'?'':o.text)+'</span>';
+     c.disabled=k==='Secondary'&&o.value.toLowerCase()===el('Primary').value.toLowerCase();
+     c.addEventListener('click',()=>{el(k).value=o.value;render()});box.append(c);
+    });
    });
-  });
-  if(tab===1){
-   const custom=document.createElement('div');custom.className='fb-custom-colors';custom.innerHTML='<label>Couleur personnalisée 1 <input id="fbPrimaryCustom" type="color" value="'+el('Primary').value+'"></label><label>Couleur personnalisée 2 <input id="fbSecondaryCustom" type="color" value="'+el('Secondary').value+'"></label>';
-   box.append(custom);
-   custom.querySelector('#fbPrimaryCustom').addEventListener('input',e=>{addOption(el('Primary'),e.target.value,'Personnalisée');el('Primary').value=e.target.value;render()});
-   custom.querySelector('#fbSecondaryCustom').addEventListener('input',e=>{addOption(el('Secondary'),e.target.value,'Personnalisée');el('Secondary').value=e.target.value;render()});
-   const note=document.createElement('p');note.className='fb-section-note';note.style.gridColumn='1/-1';note.textContent='Choisis deux couleurs différentes ou utilise les sélecteurs personnalisés.';box.append(note);
+   if(tab===1){
+    const custom=document.createElement('div');custom.className='fb-custom-colors';custom.innerHTML='<label>Couleur personnalisée 1 <input id="fbPrimaryCustom" type="color" value="'+el('Primary').value+'"></label><label>Couleur personnalisée 2 <input id="fbSecondaryCustom" type="color" value="'+el('Secondary').value+'"></label>';
+    box.append(custom);
+    custom.querySelector('#fbPrimaryCustom').addEventListener('input',e=>{addOption(el('Primary'),e.target.value,'Personnalisée');el('Primary').value=e.target.value;render()});
+    custom.querySelector('#fbSecondaryCustom').addEventListener('input',e=>{addOption(el('Secondary'),e.target.value,'Personnalisée');el('Secondary').value=e.target.value;render()});
+   }
+  }catch(err){
+   preview.innerHTML=fallbackArt(banner());
+   const name=q('#fbName');if(name)name.textContent=el('Clan')?.value.trim()||'Ton clan';
   }
  }
  groups.forEach(([name],i)=>{const t=document.createElement('button');t.type='button';t.setAttribute('role','tab');t.textContent=name;t.addEventListener('click',()=>{tab=i;render()});tabs.append(t)});
- // Identity fields remain visible below the visual workshop and update the live preview.
  const grid=q('.onboarding-flag-grid');
  if(grid){
   grid.className='fb-identity';
   ['Shape','Symbol','Primary','Secondary','Pattern','Trim','Ornament'].forEach(k=>{const label=el(k)?.closest('label');if(label)label.remove()});
-  const motto=el('Motto').closest('label');if(motto)motto.classList.add('wide');
-  const initials=el('Initials').closest('label');if(initials)initials.querySelector('input').placeholder='Ex. LEO';
+  const motto=el('Motto')?.closest('label');if(motto)motto.classList.add('wide');
+  const initials=el('Initials')?.closest('label');if(initials)initials.querySelector('input').placeholder='Ex. LEO';
  }
- ['Initials','Clan','Motto'].forEach(k=>el(k).addEventListener('input',render));
- q('.fb-random').addEventListener('click',()=>{
-  ['Shape','Symbol','Primary','Secondary','Pattern','Trim','Ornament'].forEach(k=>{const o=el(k).options;el(k).value=o[Math.floor(Math.random()*o.length)].value});
+ ['Initials','Clan','Motto'].forEach(k=>el(k)?.addEventListener('input',render));
+ q('.fb-random')?.addEventListener('click',()=>{
+  ['Shape','Symbol','Primary','Secondary','Pattern','Trim','Ornament'].forEach(k=>{const o=el(k)?.options;if(o?.length)el(k).value=o[Math.floor(Math.random()*o.length)].value});
   render();
  });
  render();
