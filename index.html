@@ -816,7 +816,7 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
 </style>
 </head>
 <body>
-<header><div><div class="brand">CONQUEST <span>CITY</span></div><div class="sub">V1.2.1 · HÉROS SIMPLIFIÉ & ÉTENDARD</div></div><div class="tag">BÊTA GPS</div></header>
+<header><div><div class="brand">CONQUEST <span>CITY</span></div><div class="sub">V1.2.2 · HÉROS SIMPLIFIÉ & ÉTENDARD</div></div><div class="tag">BÊTA GPS</div></header>
 <main>
 <div class="mapwrap"><div id="map"></div><div class="loading" id="loading">Génération des territoires depuis OpenStreetMap…<br>Patiente quelques secondes.</div></div>
 <div class="mapnote" id="mapnote">CONQUEST CITY est actuellement limitée à la ville de Haguenau. Chaque cercle coloré représente un objectif photo indépendant et sa zone de capture. Appuie dessus pour voir ses récompenses.</div>
@@ -947,7 +947,7 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
 </section>
 <section class="panel hidden" id="leaderboardPanel"><h2>🏅 Classement des conquérants</h2><p class="muted">Le classement mondial apparaîtra lorsque les comptes joueurs et le serveur multijoueur seront activés. Pour le moment, voici tes statistiques locales.</p><div id="leaderboardList"></div><div class="notice">Les scores affichés ici ne sont pas encore comparés aux autres joueurs : aucune donnée de joueur fictif n'est ajoutée.</div></section>
 <section class="panel" id="activityPanel"><h2>🏆 Activité</h2><div id="activityList" class="muted">Aucune conquête pour le moment.</div></section>
-<div class="notice">Bêta V1.2.1 : héros à apparence de départ fixe, compagnon visible et étendard personnalisable en profondeur. Zones de conquête limitées à Haguenau ; photo et présence GPS requises. Profil, progression, inventaire et étendard restent enregistrés localement sur cet appareil en attendant le multijoueur.</div>
+<div class="notice">Bêta V1.2.2 : héros à apparence de départ fixe, compagnon visible et étendard personnalisable en profondeur. Zones de conquête limitées à Haguenau ; photo et présence GPS requises. Profil, progression, inventaire et étendard restent enregistrés localement sur cet appareil en attendant le multijoueur.</div>
 </main>
 
 
@@ -1010,7 +1010,7 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
 .onboarding-flag-preview[data-shape="swallow"]{clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
 .onboarding-flag-preview[data-shape="rounded"]{clip-path:inset(0 round 18px 18px 35px 35px)}
 .onboarding-flag-preview[data-shape="diamond"]{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
-.onboarding-flag-preview span{font-size:39px;line-height:1}
+.onboarding-flag-preview span{display:flex;align-items:center;justify-content:center;line-height:1}.onboarding-flag-preview span svg{width:62px!important;height:62px!important}
 .onboarding-flag-preview small{font-weight:900;letter-spacing:2px;font-size:12px}
 .onboarding-flag-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .onboarding-flag-grid label{display:flex;flex-direction:column;gap:5px;font-size:10px;color:#d9c49b;font-weight:800;letter-spacing:.06em;margin:0}
@@ -1100,9 +1100,21 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
 <script>
 (function(){
  const $=id=>document.getElementById(id);
+ function writeProfileState(st){
+  const full=JSON.stringify(st);
+  try{localStorage.setItem('cc_v05',full);return true;}catch(firstError){
+   // iOS Safari peut refuser l'écriture si l'ancienne sauvegarde contient des données superflues.
+   // On conserve les données de jeu utiles et on écarte uniquement les éventuels gros caches inconnus.
+   const compact={xp:Number(st.xp)||0,coins:Number(st.coins)||0,owned:Array.isArray(st.owned)?st.owned:[],legacyOwned:Array.isArray(st.legacyOwned)?st.legacyOwned:[],activity:Array.isArray(st.activity)?st.activity.slice(-80):[],banner:st.banner||{},profile:st.profile||null,character:st.character||{equipped:{},inventory:[]}};
+   try{localStorage.setItem('cc_v05',JSON.stringify(compact));return true;}catch(secondError){
+    // Dernier recours : profil et étendard restent récupérables dans une entrée dédiée.
+    try{localStorage.setItem('cc_profile_v1',JSON.stringify({profile:compact.profile,character:{gender:compact.character.gender},banner:compact.banner}));return true;}catch(thirdError){throw thirdError;}
+   }
+  }
+ }
  function showProfile(){
   let profile=null;
-  try{profile=JSON.parse(localStorage.getItem('cc_v05')||'{}').profile||null}catch(e){}
+  try{profile=JSON.parse(localStorage.getItem('cc_v05')||'{}').profile||JSON.parse(localStorage.getItem('cc_profile_v1')||'{}').profile||null}catch(e){}
   if(!profile||!profile.pseudo){
    try{
     const st=JSON.parse(localStorage.getItem('cc_v05')||'{}');
@@ -1114,13 +1126,30 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
   }
  }
  $('profileGender').addEventListener('change',()=>window.updateProfileHeroPreview&&window.updateProfileHeroPreview());
+ function emblemArt(symbol,color='#f4d58b'){
+  const paths={
+   '🐺':'<path d="M50 10 34 22 17 18 23 43 20 61 34 82 50 91 66 82 80 61 77 43 83 18 66 22Z"/><path d="M36 48 43 53 50 49 57 53 64 48 60 66 50 73 40 66Z" fill="#17243a"/><path d="M39 39h5m12 0h5" stroke="#17243a" stroke-width="5" stroke-linecap="round"/><path d="m45 67 5 5 5-5" fill="none" stroke="#17243a" stroke-width="3"/>',
+   '🐉':'<path d="M18 72Q8 48 29 37L18 17 43 26Q57 8 73 24L89 18 79 42Q92 59 70 68L57 89 49 72 35 88Z"/><path d="m51 37 10 7-10 5-9-5Z" fill="#17243a"/><path d="m28 39-12-9 5 20m47-28 7-13 2 22" fill="none" stroke="#17243a" stroke-width="4"/>',
+   '🦁':'<circle cx="50" cy="51" r="39"/><path d="M50 20 65 29 72 44 68 67 50 82 32 67 28 44 35 29Z" fill="#17243a"/><path d="m35 45 9 5 6-4 6 4 9-5-4 19-11 9-11-9Z"/><path d="M40 39h5m10 0h5" stroke="#17243a" stroke-width="4" stroke-linecap="round"/>',
+   '🦅':'<path d="M50 20 61 38 91 24 76 54 91 70 60 66 50 89 40 66 9 70 24 54 9 24 39 38Z"/><path d="m50 35 9 13-9 22-9-22Z" fill="#17243a"/>',
+   '🐦‍⬛':'<path d="M18 75Q18 29 62 20L81 12 74 31Q92 55 65 75L49 90 43 72Z"/><path d="m67 40 25 8-24 7Z" fill="#17243a"/><circle cx="59" cy="39" r="3" fill="#17243a"/>',
+   '⚔️':'<path d="m22 13 10-6 39 62-9 8Z"/><path d="m78 13-10-6-39 62 9 8Z"/><path d="m17 68 15 15-7 7-15-15Zm66 0L68 83l7 7 15-15Z"/><path d="M43 76h14v9H43Z"/>',
+   '🛡️':'<path d="M50 8 86 21 82 58Q73 80 50 94 27 80 18 58L14 21Z"/><path d="M50 18v65M24 39h52" fill="none" stroke="#17243a" stroke-width="7"/>',
+   '👑':'<path d="m12 30 23 17 15-31 15 31 23-17-8 49H20Z"/><path d="M20 86h60" stroke="#17243a" stroke-width="6"/>',
+   '🔥':'<path d="M52 8Q66 34 57 42Q79 30 76 56Q75 84 50 91Q23 85 23 59Q22 43 39 27Q37 49 48 52Q58 39 52 8Z"/><path d="M49 58Q62 72 50 83Q37 76 49 58Z" fill="#17243a"/>',
+   '☠️':'<path d="M50 12Q18 12 18 47Q18 65 33 72v17h12V77h10v12h12V72Q82 65 82 47Q82 12 50 12Z"/><circle cx="38" cy="48" r="8" fill="#17243a"/><circle cx="62" cy="48" r="8" fill="#17243a"/><path d="m50 55-6 9h12Z" fill="#17243a"/>',
+   '⭐':'<path d="m50 7 12 29 31 3-24 20 8 31-27-17-27 17 8-31L7 39l31-3Z"/>',
+   '🐻':'<circle cx="31" cy="28" r="15"/><circle cx="69" cy="28" r="15"/><path d="M50 15Q18 15 19 54Q19 83 50 89Q81 83 81 54Q82 15 50 15Z"/><ellipse cx="50" cy="62" rx="19" ry="14" fill="#17243a"/><circle cx="40" cy="45" r="4" fill="#17243a"/><circle cx="60" cy="45" r="4" fill="#17243a"/><circle cx="50" cy="57" r="4" fill="'+color+'"/>'
+  };
+  return `<svg viewBox="0 0 100 100" role="img" aria-label="Emblème" style="width:54px;height:54px;filter:drop-shadow(0 2px 3px #0008)"><g fill="${color}" stroke="#392b1b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${paths[symbol]||paths['⭐']}</g></svg>`;
+ }
  const onboardingFlagIds=['onboardingFlagShape','onboardingFlagSymbol','onboardingFlagPrimary','onboardingFlagSecondary','onboardingFlagInitials','onboardingFlagClan','onboardingFlagMotto'];
  function updateOnboardingFlag(){
   const el=$('onboardingFlagPreview');if(!el)return;
   const primary=$('onboardingFlagPrimary').value,secondary=$('onboardingFlagSecondary').value;
   el.style.background=`linear-gradient(145deg,${primary} 0 50%,${secondary} 50% 100%)`;
   el.style.borderColor=secondary;el.dataset.shape=$('onboardingFlagShape').value;
-  $('onboardingFlagSymbol').textContent=$('onboardingFlagSymbol').value;
+  $('onboardingFlagSymbol').innerHTML=emblemArt($('onboardingFlagSymbol').value,'#f4d58b');
   $('onboardingFlagInitials').textContent=$('onboardingFlagInitials').value.trim().slice(0,3).toUpperCase()||'✦';
  }
  onboardingFlagIds.forEach(id=>{const el=$(id);if(el){el.addEventListener('input',updateOnboardingFlag);el.addEventListener('change',updateOnboardingFlag);}});
@@ -1149,10 +1178,10 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
     clan:$('onboardingFlagClan').value.trim().slice(0,18)||pseudo+' · Clan',
     motto:$('onboardingFlagMotto').value.trim().slice(0,32)
    });
-   localStorage.setItem('cc_v05',JSON.stringify(st));
+   if(!writeProfileState(st))throw new Error('storage');
    $('profileSetup').classList.add('hidden');
    location.reload();
-  }catch(err){alert('Impossible d’enregistrer le profil sur cet appareil.');}
+  }catch(err){alert('Safari ne peut pas enregistrer les données. Ferme quelques onglets, quitte le mode navigation privée et réessaie.');}
  });
 })();
 </script>
@@ -1170,7 +1199,8 @@ try{const stored=JSON.parse(localStorage.getItem('cc_v05')||localStorage.getItem
 const rawInv=Array.isArray(state.character.inventory)?state.character.inventory:(Array.isArray(stored.inventory)?stored.inventory:(Array.isArray(stored.purchasedItems)?stored.purchasedItems:(Array.isArray(stored.ownedItems)?stored.ownedItems:[])));
 state.character.inventory=[...new Set(rawInv.map(v=>{if(typeof v==='string'||typeof v==='number')return String(v);if(v&&typeof v==='object')return String(v.id||v.itemId||v.gearId||v.slug||v.name||'').trim();return ''}).filter(Boolean))];
 state.coins=Number(state.coins)||0}catch(e){}
-function save(){normalizeInventory();localStorage.setItem('cc_inventory_v1',JSON.stringify(state.character.inventory||[]));localStorage.setItem('cc_v05',JSON.stringify(state));renderStats();renderActivity();renderCharacter();renderShop()}const RANKS=[
+try{const fallback=JSON.parse(localStorage.getItem('cc_profile_v1')||'{}');if(!state.profile&&fallback.profile)state.profile=fallback.profile;if(fallback.banner)state.banner=Object.assign({},state.banner||defaultBanner,fallback.banner);if(fallback.character&&fallback.character.gender){state.character=state.character||{};state.character.gender=fallback.character.gender;}}catch(e){}
+function save(){normalizeInventory();const full=JSON.stringify(state);try{localStorage.setItem('cc_inventory_v1',JSON.stringify(state.character.inventory||[]));localStorage.setItem('cc_v05',full);}catch(err){const compact={xp:Number(state.xp)||0,coins:Number(state.coins)||0,owned:Array.isArray(state.owned)?state.owned:[],legacyOwned:Array.isArray(state.legacyOwned)?state.legacyOwned:[],activity:Array.isArray(state.activity)?state.activity.slice(-80):[],banner:state.banner||defaultBanner,profile:state.profile||null,character:state.character||{equipped:{},inventory:[]}};localStorage.setItem('cc_v05',JSON.stringify(compact));}renderStats();renderActivity();renderCharacter();renderShop()}const RANKS=[
  {xp:0,name:'Recrue'},
  {xp:100,name:'Soldat'},
  {xp:250,name:'Sergent'},
@@ -1519,7 +1549,21 @@ function flagSvg(b,small=false){
  const trimArt=trim==='none'?'':trim==='double'?`<path d="${path}" fill="none" stroke="${trimColor}" stroke-width="2"/><path d="${path}" fill="none" stroke="${trimColor}" stroke-width="1" transform="translate(0 2) scale(.98 .96)"/>`:trim==='runes'?`<path d="${path}" fill="none" stroke="${trimColor}" stroke-width="4" stroke-dasharray="2 4"/>`:`<path d="${path}" fill="none" stroke="${trimColor}" stroke-width="4"/>`;
  const ornamentArt={none:'',crown:`<text x="50" y="20" text-anchor="middle" font-size="13">♛</text>`,wings:`<text x="50" y="20" text-anchor="middle" font-size="13">⚜</text>`,flames:`<text x="50" y="18" text-anchor="middle" font-size="12">🔥</text>`,stars:`<text x="50" y="18" text-anchor="middle" font-size="12">✦ ✦ ✦</text>`,laurel:`<text x="50" y="18" text-anchor="middle" font-size="12">❧</text>`}[orn]||'';
  const band=initial?`<rect x="${pos.bandX}" y="${pos.bandY}" width="${pos.bandW}" height="13" rx="3" fill="${s}" stroke="${p}" stroke-width="2.2"/><text x="50" y="${pos.bandY+9.5}" text-anchor="middle" font-size="${pos.bandW<=24?7.5:10.5}" font-weight="950" letter-spacing="${pos.bandW<=24?0:.7}" fill="${p}" stroke="${s}" stroke-width=".3" paint-order="stroke">${esc(initial)}</text>`:'';
- const emblem=`<circle cx="${pos.x}" cy="${pos.y}" r="${pos.size*.78}" fill="${s}" opacity=".17"/><circle cx="${pos.x}" cy="${pos.y}" r="${pos.size*.78}" fill="none" stroke="${s}" stroke-width="1.1" stroke-dasharray="2 2" opacity=".8"/><text x="${pos.x}" y="${pos.y+1}" text-anchor="middle" dominant-baseline="middle" font-size="${pos.size}" style="paint-order:stroke;stroke:${p};stroke-width:.7px">${esc(b.symbol||'🏴')}</text>`;
+ const emblemShapes={
+  '🐺':'<path d="M-20 -24 -34 -31 -29 -8 -27 13 -12 29 0 35 12 29 27 13 29 -8 34 -31 20 -24Z"/><path d="M-14 1 -6 7 0 3 6 7 14 1 10 17 0 25 -10 17Z" fill="#17243a"/><path d="M-13 -8h5m16 0h5" stroke="#17243a" stroke-width="4" stroke-linecap="round"/>',
+  '🐉':'<path d="M-31 22Q-42 -5 -17 -17L-31 -34 -5 -27Q13 -43 27 -23L42 -30 31 -7Q43 12 18 22L5 39 -2 20 -17 38Z"/><path d="m-4 -9 12 7-12 6-9-6Z" fill="#17243a"/>',
+  '🦁':'<circle r="34"/><path d="M0 -27 18 -17 26 0 20 21 0 31 -20 21 -26 0 -18 -17Z" fill="#17243a"/><path d="m-15 -5 9 5 6-4 6 4 9-5-4 17L0 23 -11 12Z"/>',
+  '🦅':'<path d="M0 -34 12 -12 39 -28 25 0 39 19 11 15 0 37 -11 15 -39 19 -25 0 -39 -28 -12 -12Z"/><path d="m0 -17 9 13-9 24-9-24Z" fill="#17243a"/>',
+  '🐦‍⬛':'<path d="M-29 25Q-29 -23 15 -30L34 -38 27 -17Q43 9 15 27L-1 39 -7 20Z"/><path d="m19 -8 27 8-26 8Z" fill="#17243a"/>',
+  '⚔️':'<path d="m-27 -34 9-5 51 72-9 6Z M27 -34 18 -39 -33 33 -24 39Z"/><path d="m-36 24 17 16-8 8-17-16Zm72 0L19 40l8 8 17-16Z"/>',
+  '🛡️':'<path d="M0 -39 34 -27 30 10Q22 31 0 43 -22 31 -30 10L-34 -27Z"/><path d="M0 -29V32M-25 -5H25" fill="none" stroke="#17243a" stroke-width="6"/>',
+  '👑':'<path d="m-38 -18 22 16L0 -34 16 -2 38 -18 30 30H-30Z"/><path d="M-30 38H30" stroke="#17243a" stroke-width="5"/>',
+  '🔥':'<path d="M2 -42Q20 -9 8 0Q31 -13 29 13Q28 40 0 43Q-29 37 -27 9Q-27 -9 -10 -25Q-12 -3 -1 0Q8 -13 2 -42Z"/>',
+  '☠️':'<path d="M0 -36Q-31 -36 -31 -3Q-31 15 -16 22V39H-4V29H4V39H16V22Q31 15 31 -3Q31 -36 0 -36Z"/><circle cx="-12" cy="-4" r="7" fill="#17243a"/><circle cx="12" cy="-4" r="7" fill="#17243a"/>',
+  '⭐':'<path d="m0 -40 12 26 29 3-22 19 7 29L0 21 -26 37 -19 8 -41 -11 -12 -14Z"/>',
+  '🐻':'<circle cx="-22" cy="-23" r="13"/><circle cx="22" cy="-23" r="13"/><path d="M0 -35Q-31 -35 -31 -2Q-31 34 0 39Q31 34 31 -2Q31 -35 0 -35Z"/><ellipse cy="12" rx="17" ry="12" fill="#17243a"/>'
+ };
+ const emblem=`<circle cx="${pos.x}" cy="${pos.y}" r="${pos.size*.82}" fill="${s}" opacity=".18"/><circle cx="${pos.x}" cy="${pos.y}" r="${pos.size*.82}" fill="none" stroke="${s}" stroke-width="1.2" stroke-dasharray="2 2"/> <g transform="translate(${pos.x} ${pos.y}) scale(${pos.size/42})" fill="${s}" stroke="#342719" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">${emblemShapes[b.symbol]||emblemShapes['⭐']}</g>`;
  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="Étendard">
  <defs>
   <pattern id="cloth" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 0 L8 8 M-2 4 L4 10 M4 -2 L10 4" stroke="${s}" stroke-width=".8" opacity=".22"/><path d="M0 7 L7 0" stroke="${p}" stroke-width=".5" opacity=".18"/></pattern>
