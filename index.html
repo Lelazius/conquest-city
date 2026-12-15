@@ -823,9 +823,32 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
 .fb-tabs,.fb-choices{display:none!important}
 @media(max-width:360px){.onboarding-flag-grid{grid-template-columns:1fr!important}}
 </style>
+
+<style id="legendary-companions-v135">
+/* Legendary companions: clean isolated art, scaled to the hero and kept behind him. */
+#characterAvatar .hero-stage{position:relative!important;overflow:hidden!important;min-height:540px!important}
+#characterAvatar .hero-stage .hero-companion-slot{position:absolute!important;z-index:2!important;right:-2%!important;bottom:0!important;width:66%!important;height:94%!important;max-width:none!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;padding:0!important;pointer-events:none!important}
+#characterAvatar .hero-stage .hero-companion-slot>div{width:100%!important;height:100%!important;flex:1 1 auto!important}
+#characterAvatar .hero-stage .companion-portrait{width:100%!important;height:100%!important;overflow:visible!important}
+#characterAvatar .hero-stage .companion-creature{width:100%!important;height:94%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:center bottom!important;filter:drop-shadow(0 10px 12px #000b)!important}
+#characterAvatar .hero-stage .hero-render{position:relative!important;z-index:4!important}
+#characterAvatar .hero-stage .hero-gear-layer{z-index:5!important}
+#characterAvatar .hero-stage .companion-pet_griffin .companion-creature{transform:scale(1.22)!important;transform-origin:center bottom!important}
+#characterAvatar .hero-stage .companion-pet_lion .companion-creature{transform:scale(1.25)!important;transform-origin:center bottom!important}
+#characterAvatar .hero-stage .companion-pet_dragon_ancient .companion-creature{transform:scale(1.42)!important;transform-origin:center bottom!important}
+#characterAvatar .hero-stage .companion-pet_griffin .companion-name,#characterAvatar .hero-stage .companion-pet_lion .companion-name,#characterAvatar .hero-stage .companion-pet_dragon_ancient .companion-name{display:none!important}
+@media(max-width:430px){
+ #characterAvatar .hero-stage{min-height:520px!important}
+ #characterAvatar .hero-stage .hero-render{height:390px!important;width:min(56vw,205px)!important;flex-basis:205px!important}
+ #characterAvatar .hero-stage .hero-companion-slot{width:76%!important;height:94%!important;right:-5%!important;bottom:0!important}
+ #characterAvatar .hero-stage .companion-pet_griffin .companion-creature{transform:scale(1.22)!important}
+ #characterAvatar .hero-stage .companion-pet_lion .companion-creature{transform:scale(1.25)!important}
+ #characterAvatar .hero-stage .companion-pet_dragon_ancient .companion-creature{transform:scale(1.42)!important}
+}
+</style>
 </head>
 <body>
-<header><div><div class="brand">CONQUEST <span>CITY</span></div><div class="sub">V1.3.4 · PHÉNIX LÉGENDAIRE</div></div><div class="tag">BÊTA GPS</div></header>
+<header><div><div class="brand">CONQUEST <span>CITY</span></div><div class="sub">V1.3.5 · PHÉNIX LÉGENDAIRE</div></div><div class="tag">BÊTA GPS</div></header>
 <main>
 <div class="mapwrap"><div id="map"></div><div class="loading" id="loading">Génération des territoires depuis OpenStreetMap…<br>Patiente quelques secondes.</div></div>
 <div class="mapnote" id="mapnote">CONQUEST CITY couvre désormais Haguenau et Strasbourg sur une même carte. Active ta position GPS pour afficher les objectifs autour de toi. Chaque cercle représente une mission photo à conquérir.</div>
@@ -2044,7 +2067,7 @@ if(navigator.geolocation){navigator.geolocation.getCurrentPosition(pos=>{me=[pos
  }
 }
 
-/* V1.3.4 — Phoenix companion: clean transparent source, full-height layer behind hero */
+/* V1.3.5 — Phoenix companion: clean transparent source, full-height layer behind hero */
 #characterAvatar .hero-stage{position:relative!important;isolation:isolate!important;overflow:visible!important}
 #characterAvatar .hero-stage .hero-render{position:relative!important;z-index:5!important}
 #characterAvatar .hero-stage .hero-companion-slot:has(.companion-pet_phoenix){
