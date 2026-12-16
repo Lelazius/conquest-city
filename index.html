@@ -910,7 +910,7 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
 <button class="btn primary" id="saveBanner" style="width:100%;margin-top:12px">Enregistrer mon étendard</button>
 <p class="muted" style="margin-bottom:0">Version bêta : l'étendard et les conquêtes sont sauvegardés sur cet appareil. La synchronisation entre joueurs nécessitera ensuite un compte et un serveur.</p>
 </section>
-<section class="panel hidden" id="missionPanel"><h2>📸 Mission de conquête</h2><div class="pill">OBJECTIF PHOTO</div><div class="territory" id="missionTarget"></div><div id="missionClue" class="notice"></div><p class="muted">Chaque mission correspond à un seul lieu et à une seule zone de capture. Rejoins l'objectif, prends une photo réelle sur place et vérifie ta présence GPS dans le cercle indiqué. La bêta vérifie le fichier photo et le GPS, mais ne reconnaît pas encore automatiquement le sujet de la photo.</p><input class="mission-photo" id="photo" type="file" accept="image/*" capture="environment"><img id="preview" class="preview"><button class="btn primary" id="claim" style="width:100%;margin-top:12px" disabled>Valider la photo et conquérir</button></section>
+<section class="panel hidden" id="missionPanel"><h2>📸 Mission de conquête</h2><div class="pill">OBJECTIF PHOTO</div><div class="territory" id="missionTarget"></div><div id="missionClue" class="notice"></div><p class="muted">Chaque mission correspond à un seul lieu et à une seule zone de capture. Rejoins l'objectif, prends une photo réelle sur place et vérifie ta présence GPS dans le cercle indiqué. La bêta vérifie le fichier photo et le GPS, mais ne reconnaît pas encore automatiquement le sujet de la photo.</p><input class="mission-photo" id="photo" type="file" accept="image/*" capture="environment"><img id="preview" class="preview"><div id="photoGeoStatus" class="notice" style="display:none;margin-top:8px"></div><button class="btn primary" id="claim" style="width:100%;margin-top:12px" disabled>Valider la photo et conquérir</button></section>
 <section class="panel hidden" id="characterPanel">
 <h2>🧍 Mon personnage</h2>
 <div hidden aria-hidden="true">
@@ -1706,7 +1706,13 @@ function renderHeroSidePanels(){
 if(Array.isArray(state.owned)){state.legacyOwned=state.legacyOwned||state.owned.filter(id=>!String(id).startsWith('obj-'));state.owned=state.owned.filter(id=>String(id).startsWith('obj-'));}
 function objectiveOwned(o){return (state.owned||[]).includes('obj-'+o.id)}
 function objectiveStyle(o,selectedNow=false){return {color:selectedNow?'#f4c542':(objectiveOwned(o)?'#2785f5':'#e5e9f0'),weight:selectedNow?4:2,fillColor:objectiveOwned(o)?'#2785f5':'#d7dce3',fillOpacity:0.22}}
-function selectObjective(o){
+function selectObjective(o){selectObjectiveBase(o);showProof(o)}
+function showProof(o){
+ const pr=(state.proofs||{})['obj-'+o.id],box=$('objectivePhoto');
+ if(!box||!objectiveOwned(o)||!pr)return;
+ box.insertAdjacentHTML('beforeend','<div class="cc-proof">'+(pr.thumb?'<img src="'+pr.thumb+'" alt="Ta photo de capture">':'')+'<div><b>📸 Preuve de capture</b><div class="muted">'+new Date(pr.t).toLocaleString('fr-FR')+'<br>📍 '+pr.dist+' m du point · ±'+pr.acc+' m</div></div></div>');
+}
+function selectObjectiveBase(o){
  selected={...o,kind:'objective',id:'obj-'+o.id};
  $('selectedPanel').classList.remove('hidden');
  $('selectionText').classList.add('hidden');
@@ -1729,6 +1735,24 @@ function selectObjective(o){
  drawObjectives(o.id);
  $('selectedPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
+const PET_HEIGHT_RATIO={pet_squirrel:.42,pet_cat:.46,pet_rabbit:.4,pet_owl:.45,pet_fox:.56,pet_dog:.62,pet_deer:.75,pet_eagle:.6,pet_wolf:.72,pet_spectral_wolf:.74,pet_panther:.66,pet_lion:.82,pet_horse:.95,pet_griffin:.98,pet_phoenix:.95,pet_dragon:.6,pet_dragon_ancient:1.1};
+function heroMarkerIcon(){
+ try{
+  const ch=state.character||{},g=ch.gender==='femme'?'femme':'homme',eq=ch.equipped||{},inv=ch.inventory||[];
+  const petId=(eq.Compagnon&&CURRENT_COMPANION_IDS.includes(eq.Compagnon)&&inv.includes(eq.Compagnon))?eq.Compagnon:'';
+  const z=(typeof map!=='undefined'&&map.getZoom)?map.getZoom():17;
+  const sc=Math.max(.45,Math.min(1,(z-11)/6));
+  const H=86;
+  let pet='';
+  if(petId){
+   const ph=Math.round(H*(PET_HEIGHT_RATIO[petId]||.6)),art=COMPANION_IMAGES[petId];
+   pet=art?`<img class="cc-hm-pet" src="${art}" style="height:${ph}px" alt="">`:`<span class="cc-hm-pet" style="font-size:${ph}px;line-height:1">🐾</span>`;
+  }
+  const flag=flagSvg(state.banner||defaultBanner,true);
+  const html=`<div class="cc-hm" style="transform:translate(-50%,-100%) scale(${sc.toFixed(2)})"><div class="cc-hm-flag" style="height:${H+14}px"><i class="cc-hm-pole"></i><div class="cc-hm-cloth">${flag}</div></div><img class="cc-hm-hero" src="${HERO_ASSETS[g]}" style="height:${H}px" alt="">${pet}<i class="cc-hm-ground"></i></div>`;
+  return L.divIcon({className:'cc-hero-marker',html,iconSize:[0,0],iconAnchor:[0,0]});
+ }catch(e){return null}
+}
 function drawObjectives(selectedId=null){
  if(!objectiveLayer)return;
  objectiveLayer.clearLayers();
@@ -1737,7 +1761,7 @@ function drawObjectives(selectedId=null){
   const color=chosen?'#f4c542':(owned?'#2785f5':'#d7dce3');
   const circle=L.circle([o.lat,o.lon],{radius:o.radius,color,weight:chosen?4:2,fillColor:color,fillOpacity:chosen?0.25:0.14}).addTo(objectiveLayer);
   circle.on('click',()=>selectObjective(o));
-  const icon=L.marker([o.lat,o.lon],{icon:L.divIcon({
+  const icon=L.marker([o.lat,o.lon],{zIndexOffset:owned?900:0,icon:(owned&&heroMarkerIcon())||L.divIcon({
    className:'objective-icon',
    html:'<div style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:'+(owned?'#2785f5':(chosen?'#f4c542':'#18263d'))+';border:2px solid '+(chosen?'#fff0a8':'#e5e9f0')+';box-shadow:0 2px 7px #0009;font-size:19px">'+o.icon+'</div>',
    iconSize:[34,34],iconAnchor:[17,17]
@@ -1902,7 +1926,28 @@ $('gps').onclick=()=>{if(!navigator.geolocation){$('mapnote').textContent='La g�
 $('load').textContent='◎ Recentrer les objectifs';
 $('load').onclick=()=>{const bounds=L.latLngBounds(MISSION_OBJECTIVES.map(o=>[o.lat,o.lon]));map.fitBounds(bounds,{padding:[25,25]});};
 $('startMission').onclick=()=>{if(!selected)return;if(selected.kind!=='objective'){alert('Sélectionne un objectif photo identifié sur la carte.');return;}$('missionPanel').classList.remove('hidden');$('missionTarget').textContent=selected.icon+' '+selected.name+' · zone de '+selected.radius+' m';$('missionClue').innerHTML='<b>Objectif :</b> '+selected.clue+'<br><b>Récompense :</b> +'+selected.xp+' XP et +'+selected.coins+' Couronnes<br><b>Photo de référence :</b> <a href="'+selected.source+'" target="_blank" rel="noopener">consulter la fiche du lieu</a>'; $('photo').value='';pendingPhoto=null;$('preview').style.display='none';$('claim').disabled=true;$('claim').textContent='Valider la photo et conquérir';document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.tab==='map'));$('missionPanel').scrollIntoView({behavior:'smooth',block:'start'});};
-$('photo').onchange=e=>{let f=e.target.files&&e.target.files[0];pendingPhoto=f||null;if(f){let url=URL.createObjectURL(f);$('preview').src=url;$('preview').style.display='block';$('claim').disabled=false}else{$('claim').disabled=true;$('preview').style.display='none'}};
+let photoGeo=null;
+function makeThumb(img){try{const w=240,r=img.naturalHeight/img.naturalWidth||0.75,c=document.createElement('canvas');c.width=w;c.height=Math.round(w*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.6)}catch(e){return ''}}
+$('photo').onchange=e=>{
+ const f=e.target.files&&e.target.files[0],st=$('photoGeoStatus');
+ pendingPhoto=null;photoGeo=null;$('claim').disabled=true;
+ if(!f){$('preview').style.display='none';st.style.display='none';return}
+ if(f.lastModified&&Date.now()-f.lastModified>10*60*1000){
+  e.target.value='';$('preview').style.display='none';st.style.display='block';
+  st.textContent='⚠️ Cette photo n’a pas été prise à l’instant. Prends-la directement sur place avec l’appareil photo.';return;
+ }
+ pendingPhoto=f;$('preview').src=URL.createObjectURL(f);$('preview').style.display='block';
+ if(!selected||selected.kind!=='objective'){st.style.display='block';st.textContent='Sélectionne d’abord un objectif sur la carte.';return}
+ if(!navigator.geolocation){st.style.display='block';st.textContent='Le GPS est nécessaire pour confirmer ta présence.';return}
+ st.style.display='block';st.textContent='📍 Vérification de ta position…';
+ navigator.geolocation.getCurrentPosition(pos=>{
+  const d=turf.distance(turf.point([pos.coords.longitude,pos.coords.latitude]),turf.point([selected.lon,selected.lat]),{units:'meters'}),acc=Math.round(pos.coords.accuracy||0);
+  photoGeo={lat:pos.coords.latitude,lon:pos.coords.longitude,acc,dist:Math.round(d),t:Date.now()};
+  if(acc>75){st.textContent='⚠️ Signal GPS trop imprécis (±'+acc+' m). Place-toi à découvert, patiente quelques secondes puis reprends la photo.';return}
+  if(d>selected.radius){st.textContent='❌ Tu es à '+Math.round(d)+' m de l’objectif (rayon autorisé : '+selected.radius+' m). Rapproche-toi puis reprends la photo.';return}
+  st.textContent='✅ Présence confirmée : '+Math.round(d)+' m du point (±'+acc+' m). Tu peux valider la capture.';$('claim').disabled=false;
+ },()=>{st.textContent='⚠️ Impossible de lire ta position. Active la localisation puis reprends la photo.'},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+};
 $('claim').onclick=()=>{
  if(!selected||!pendingPhoto)return;
  const id=selected.id;
@@ -1918,14 +1963,18 @@ $('claim').onclick=()=>{
    alert('Tu dois être dans la zone de capture de cet objectif. Distance actuelle : '+Math.round(distance)+' m. Rayon autorisé : '+selected.radius+' m.');
    return;
   }
-  const rewardXp=selected.xp,rewardCoins=selected.coins;
+  const accNow=Math.round(pos.coords.accuracy||0);
+   if(accNow>75){$('claim').disabled=false;$('claim').textContent='Valider la photo et conquérir';alert('Signal GPS trop imprécis (±'+accNow+' m). Réessaie à découvert.');return;}
+   state.proofs=state.proofs||{};
+   state.proofs[id]={lat:+pos.coords.latitude.toFixed(6),lon:+pos.coords.longitude.toFixed(6),acc:accNow,dist:Math.round(distance),t:Date.now(),thumb:makeThumb($('preview'))};
+   const rewardXp=selected.xp,rewardCoins=selected.coins;
   state.owned=state.owned||[];state.owned.push(id);
   state.xp=(state.xp||0)+rewardXp;state.coins=(state.coins||0)+rewardCoins;state.activity=state.activity||[];
   state.activity.push({name:selected.name,date:new Date().toLocaleString('fr-FR'),xp:rewardXp,coins:rewardCoins});
   save();draw();if(selected.kind==='objective')selectObjective(MISSION_OBJECTIVES.find(o=>'obj-'+o.id===selected.id));
   $('missionPanel').classList.add('hidden');
   $('mapnote').textContent='Objectif capturé : '+selected.name+' ! +'+rewardXp+' XP et +'+rewardCoins+' Couronnes.';
-  pendingPhoto=null;$('claim').textContent='Valider la photo et conquérir';
+  pendingPhoto=null;photoGeo=null;$('photo').value='';$('preview').style.display='none';$('photoGeoStatus').style.display='none';$('claim').textContent='Valider la photo et conquérir';
   drawObjectives();alert('Objectif capturé ! Tu gagnes '+rewardXp+' XP et '+rewardCoins+' Couronnes.');
   document.querySelector('[data-tab="map"]').click();
  },err=>{
@@ -1946,6 +1995,9 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
  else if(t==='activity'){$('activityPanel').classList.remove('hidden');$('activityPanel').scrollIntoView({behavior:'smooth',block:'start'});}
  else { $('map').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>map.invalidateSize(),250); }
 });map.on('moveend',()=>{if(!me){center=[map.getCenter().lat,map.getCenter().lng]}});renderStats();renderActivity();renderBanner();renderCharacter();renderShop();renderHeroSidePanels();drawObjectives();setTimeout(()=>map.invalidateSize(),300);
+const redrawHeroMarkers=()=>drawObjectives(selected&&selected.kind==='objective'?String(selected.id).replace(/^obj-/,''):null);
+map.on('zoomend',redrawHeroMarkers);
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>setTimeout(redrawHeroMarkers,60)));
 // Au démarrage, recentrer discrètement la carte sur le joueur si le navigateur autorise la géolocalisation.
 if(navigator.geolocation){navigator.geolocation.getCurrentPosition(pos=>{me=[pos.coords.latitude,pos.coords.longitude];center=me;map.setView(center,16);if(window.meMarker)map.removeLayer(window.meMarker);window.meMarker=L.circleMarker(center,{radius:8,color:'#fff',weight:3,fillColor:'#2785f5',fillOpacity:1}).addTo(map).bindPopup('Ta position GPS').openPopup();$('mapnote').textContent='Carte centrée sur ta position. '+MISSION_OBJECTIVES.length+' objectifs photo disponibles à Haguenau et Strasbourg.';},{enableHighAccuracy:true,timeout:7000,maximumAge:60000});}
 })();
@@ -2233,6 +2285,18 @@ if(navigator.geolocation){navigator.geolocation.getCurrentPosition(pos=>{me=[pos
 #characterAvatar .hero-stage .hero-companion-slot[class] .companion-portrait.companion-pet_phoenix[class] .companion-creature[class]{scale:1.18!important;transform-origin:50% 100%!important}
 /* Page Héros : on retire « Exemples d'objectifs » et « Boutique — Compagnons » */
 #heroSidePanels{display:none!important}
+/* Marqueur héros sur les objectifs conquis */
+.cc-hero-marker{background:none!important;border:0!important;overflow:visible!important}
+.cc-hm{position:absolute;left:0;top:0;display:flex;align-items:flex-end;transform-origin:50% 100%;filter:drop-shadow(0 3px 4px rgba(0,0,0,.65));pointer-events:auto}
+.cc-hm-flag{position:relative;width:46px;flex:0 0 46px;margin-right:-8px}
+.cc-hm-pole{position:absolute;left:3px;top:2px;bottom:0;width:3px;border-radius:2px;background:linear-gradient(90deg,#8a6a2f,#e8c777,#8a6a2f)}
+.cc-hm-cloth{position:absolute;left:6px;top:0;width:40px}
+.cc-hm-cloth svg{width:40px;height:auto;display:block}
+.cc-hm-hero{width:auto;display:block;position:relative;z-index:2}
+.cc-hm-pet{width:auto;display:block;position:relative;z-index:3;margin-left:-14px}
+.cc-hm-ground{position:absolute;left:10%;right:0;bottom:-4px;height:9px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.65),transparent 70%);z-index:0}
+.cc-proof{display:flex;gap:10px;align-items:center;margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04)}
+.cc-proof img{width:76px;height:58px;object-fit:cover;border-radius:8px}
 </style>
 </body>
 </html>
