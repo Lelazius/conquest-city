@@ -1739,7 +1739,7 @@ function renderHeroSidePanels(){
 if(Array.isArray(state.owned)){state.legacyOwned=state.legacyOwned||state.owned.filter(id=>!String(id).startsWith('obj-'));state.owned=state.owned.filter(id=>String(id).startsWith('obj-'));}
 function objectiveOwned(o){return (state.owned||[]).includes('obj-'+o.id)}
 function objectiveStyle(o,selectedNow=false){return {color:selectedNow?'#f4c542':(objectiveOwned(o)?'#2785f5':'#e5e9f0'),weight:selectedNow?4:2,fillColor:objectiveOwned(o)?'#2785f5':'#d7dce3',fillOpacity:0.22}}
-function selectObjective(o){selectObjectiveBase(o);showProof(o)}
+function selectObjective(o){const c=document.getElementById('ccOwnerCard');if(c)delete c.dataset.closed;selectObjectiveBase(o);showProof(o)}
 function showProof(o){
  const pr=(state.proofs||{})['obj-'+o.id],box=$('objectivePhoto');
  if(!box||!objectiveOwned(o)||!pr)return;
@@ -1900,6 +1900,27 @@ function applyObjectiveState(o){
  $('territoryMeta').textContent=meta;
  $('objectiveStats').innerHTML='<span class="pill">📍 Rayon '+o.radius+' m</span><span class="pill">⭐ '+o.xp+' XP</span><span class="pill">🪙 '+o.coins+' Couronnes</span><span class="pill">'+pill+'</span>';
  $('startMission').disabled=dis;$('startMission').textContent=btn;
+ showOwnerCard(o);
+}
+function ownerAvatarHtml(owner,H){
+ const g=owner.gender==='femme'?'femme':'homme',petId=(owner.pet&&CURRENT_COMPANION_IDS.includes(owner.pet))?owner.pet:'';
+ let pet='';
+ if(petId){const ph=Math.round(H*(PET_HEIGHT_RATIO[petId]||.6)),art=COMPANION_IMAGES[petId];pet=art?`<img class="cc-hm-pet" src="${art}" style="height:${ph}px" alt="">`:`<span class="cc-hm-pet" style="font-size:${ph}px;line-height:1">🐾</span>`}
+ const flag=flagSvg(Object.assign({},defaultBanner,owner.banner||{}),true);
+ return `<div class="cc-hm" style="position:relative;left:auto;top:auto;transform:none;filter:none"><div class="cc-hm-flag" style="height:${H+14}px"><i class="cc-hm-pole"></i><div class="cc-hm-cloth">${flag}</div></div><img class="cc-hm-hero" src="${HERO_ASSETS[g]}" style="height:${H}px" alt="">${pet}</div>`;
+}
+function hideOwnerCard(){const c=document.getElementById('ccOwnerCard');if(c)c.style.display='none'}
+function showOwnerCard(o){
+ const wrap=document.querySelector('.mapwrap');if(!wrap)return;
+ let c=document.getElementById('ccOwnerCard');
+ if(!c){c=document.createElement('div');c.id='ccOwnerCard';wrap.appendChild(c)}
+ if(c.dataset.closed===o.id){return}
+ const i=ptInfo(o);if(!i.p){c.style.display='none';return}
+ const ow=i.p.owner,clan=((ow.banner&&ow.banner.clan)||'').trim(),hasClan=clan&&clan!=='Mon clan';
+ const status=i.prot?'🛡️ Protégé encore '+fmtRemain(i.left):'⚔️ Capturable maintenant';
+ c.innerHTML='<button class="oc-x" aria-label="Fermer">✕</button><div class="oc-av">'+ownerAvatarHtml(ow,78)+'</div><div class="oc-txt"><div class="oc-name">'+esc(ow.pseudo)+(i.mine?' <small>(toi)</small>':'')+'</div>'+(hasClan?'<div class="oc-clan">🏰 '+esc(clan)+'</div>':'')+'<div class="oc-st">'+status+'</div><div class="oc-obj">'+esc(o.name)+'</div></div>';
+ c.querySelector('.oc-x').onclick=()=>{c.style.display='none';c.dataset.closed=o.id};
+ c.style.display='flex';
 }
 function heroMarkerIcon(owner,prot){
  try{
@@ -1925,9 +1946,9 @@ function drawObjectives(selectedId=null){
   const color=chosen?'#f4c542':(owned?(pinfo.mine?'#2785f5':'#e5484d'):'#d7dce3');
   const circle=L.circle([o.lat,o.lon],{radius:o.radius,color,weight:chosen?4:2,fillColor:color,fillOpacity:chosen?0.25:0.14}).addTo(objectiveLayer);
   circle.on('click',()=>selectObjective(o));
-  const icon=L.marker([o.lat,o.lon],{zIndexOffset:owned?900:0,icon:(owned&&heroMarkerIcon(serverPoints[o.id].owner,pinfo.prot))||L.divIcon({
+  const icon=L.marker([o.lat,o.lon],{icon:L.divIcon({
    className:'objective-icon',
-   html:'<div style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:'+(owned?'#2785f5':(chosen?'#f4c542':'#18263d'))+';border:2px solid '+(chosen?'#fff0a8':'#e5e9f0')+';box-shadow:0 2px 7px #0009;font-size:19px">'+o.icon+'</div>',
+   html:'<div style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:'+(owned?(pinfo.mine?'#2785f5':'#e5484d'):(chosen?'#f4c542':'#18263d'))+';border:2px solid '+(chosen?'#fff0a8':'#e5e9f0')+';box-shadow:0 2px 7px #0009;font-size:19px">'+o.icon+'</div>',
    iconSize:[34,34],iconAnchor:[17,17]
   })}).addTo(objectiveLayer);
   icon.on('click',()=>selectObjective(o));
@@ -1936,7 +1957,7 @@ function drawObjectives(selectedId=null){
 }
 
 function draw(){if(layerGroup)layerGroup.clearLayers();drawObjectives();}
-function selectTerritory(t){selected=t;$('selectionText').classList.add('hidden');$('selectionDetails').classList.remove('hidden');$('territoryName').textContent='Îlot urbain '+t.id.slice(-5);$('territoryMeta').textContent='Surface estimée : '+Math.round(t.area)+' m² · '+((state.owned||[]).includes(t.id)?'Déjà conquis':'Territoire neutre');$('startMission').disabled=(state.owned||[]).includes(t.id);$('startMission').textContent=(state.owned||[]).includes(t.id)?'✓ Territoire déjà conquis':'📸 Démarrer la mission photo';let b=L.geoJSON(t.feature).getBounds();if(b.isValid())map.fitBounds(b,{padding:[35,35],maxZoom:18});}
+function selectTerritory(t){hideOwnerCard();selected=t;$('selectionText').classList.add('hidden');$('selectionDetails').classList.remove('hidden');$('territoryName').textContent='Îlot urbain '+t.id.slice(-5);$('territoryMeta').textContent='Surface estimée : '+Math.round(t.area)+' m² · '+((state.owned||[]).includes(t.id)?'Déjà conquis':'Territoire neutre');$('startMission').disabled=(state.owned||[]).includes(t.id);$('startMission').textContent=(state.owned||[]).includes(t.id)?'✓ Territoire déjà conquis':'📸 Démarrer la mission photo';let b=L.geoJSON(t.feature).getBounds();if(b.isValid())map.fitBounds(b,{padding:[35,35],maxZoom:18});}
 const presets={
  wolf:{shape:'classic',symbol:'🐺',primary:'#2785f5',secondary:'#f4f7fb',initials:'',clan:'Clan du Loup'},
  dragon:{shape:'pennant',symbol:'🐉',primary:'#c93442',secondary:'#202735',initials:'',clan:'Clan du Dragon'},
@@ -2499,6 +2520,15 @@ if(navigator.geolocation){navigator.geolocation.getCurrentPosition(pos=>{me=[pos
 .cc-hero-marker{background:none!important;border:0!important;overflow:visible!important}
 .cc-hm{position:absolute;left:0;top:0;display:flex;align-items:flex-end;transform-origin:50% 100%;filter:drop-shadow(0 3px 4px rgba(0,0,0,.65));pointer-events:auto}
 .cc-hm-flag{position:relative;width:46px;flex:0 0 46px;margin-right:-8px}
+#characterPanel .mapwrap,.mapwrap{position:relative}
+#ccOwnerCard{position:absolute;left:10px;right:10px;top:10px;z-index:1000;display:none;align-items:center;gap:10px;padding:10px 34px 10px 12px;border-radius:16px;background:rgba(10,18,32,.95);border:1px solid #c8a45a;color:#f1e7c9;box-shadow:0 6px 20px rgba(0,0,0,.55)}
+#ccOwnerCard .oc-av{flex:0 0 auto;display:flex;align-items:flex-end;min-height:92px;padding-right:6px}
+#ccOwnerCard .oc-x{position:absolute;right:6px;top:4px;background:none;border:0;color:#9fb0c8;font-size:20px;padding:4px 8px;width:auto}
+#ccOwnerCard .oc-name{font:700 18px Georgia,serif;color:#f2d89e;word-break:break-word}
+#ccOwnerCard .oc-name small{font:600 12px system-ui,sans-serif;color:#7fe3a1}
+#ccOwnerCard .oc-clan{font-size:13px;color:#cdd8e8;margin-top:2px}
+#ccOwnerCard .oc-st{font-size:13px;font-weight:700;margin-top:6px;color:#ffd27a}
+#ccOwnerCard .oc-obj{font-size:12px;color:#8fa2bb;margin-top:3px}
 header .brand{font-size:clamp(17px,5.4vw,27px)!important;letter-spacing:.5px!important;white-space:nowrap}
 .cc-hm-name{position:absolute;left:50%;top:-22px;transform:translateX(-50%);white-space:nowrap;font:700 12px system-ui,sans-serif;color:#fff;background:rgba(10,18,32,.85);border:1px solid #c8a45a;border-radius:10px;padding:2px 8px;z-index:5}
 .cc-hm-pole{position:absolute;left:3px;top:2px;bottom:0;width:3px;border-radius:2px;background:linear-gradient(90deg,#8a6a2f,#e8c777,#8a6a2f)}
