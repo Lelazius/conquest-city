@@ -1803,7 +1803,8 @@ function localApi(method,path,{body,form}={}){
  }
  if(path==='/login'&&method==='POST'){
   const {pseudo,password}=body||{},k=String(pseudo||'').toLowerCase(),p=d.players[k];
-  if(!p||!p.pass||p.pass!==hp(password||''))return E(401,'BAD_LOGIN','Pseudo ou mot de passe incorrect.');
+  if(!p||!p.pass)return E(401,'NO_ACCOUNT','Aucun compte avec ce pseudo : appuie d’abord sur « Créer un compte ».');
+  if(p.pass!==hp(password||''))return E(401,'BAD_LOGIN','Mot de passe incorrect.');
   const t='local-'+Math.random().toString(36).slice(2)+Date.now().toString(36);d.sessions[t]=k;lSave(d);
   return R(200,{token:t,me:pub(p)});
  }
@@ -2178,7 +2179,7 @@ function showAuth(){
   else{if(prev!==r.data.me.pseudo){state.activity=[];state.proofs={}}applyMe(r.data.me,{profile:true})}
   location.reload();
  };
- const paintMode=()=>{const l=isLocalMode();d.querySelector('#ccMode').textContent=l?'↩︎ Revenir au mode en ligne':'🧪 Mode test (sans serveur)';d.querySelector('#ccModeNote').textContent=l?'Mode test actif : comptes et conquêtes stockés sur cet appareil uniquement.':'Pour essayer le jeu seul avant la mise en ligne du serveur.'};
+ const paintMode=()=>{const l=isLocalMode();d.querySelector('#ccMode').textContent=l?'↩︎ Quitter le mode test':'🧪 Mode test (sans serveur)';const n=d.querySelector('#ccModeNote');n.style.color=l?'#7fe3a1':'#7f93ad';n.style.fontWeight=l?'700':'400';n.textContent=l?'✅ MODE TEST ACTIVÉ — 1) écris un pseudo et un mot de passe (8 caractères min.), 2) appuie sur « Créer un compte ».':'Pour essayer le jeu seul avant la mise en ligne du serveur.'};
  d.querySelector('#ccMode').addEventListener('click',()=>{if(isLocalMode())localStorage.removeItem('cc_mode');else localStorage.setItem('cc_mode','local');d.querySelector('#ccAuthMsg').textContent='';paintMode()});
  paintMode();
  d.querySelector('#ccAuthForm').addEventListener('submit',e=>{e.preventDefault();go('login')});
