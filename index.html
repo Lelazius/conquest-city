@@ -911,7 +911,7 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
 <div class="flag-field" style="grid-column:1/-1"><label for="flagMotto">DEVISE (FACULTATIF)</label><input id="flagMotto" maxlength="32" placeholder="Ex. Unis dans la conquête" autocomplete="off"></div>
 </div>
 <button class="btn primary" id="saveBanner" style="width:100%;margin-top:12px">Enregistrer mon étendard</button>
-<p class="muted" style="margin-bottom:0">Version bêta : l'étendard et les conquêtes sont sauvegardés sur cet appareil. La synchronisation entre joueurs nécessitera ensuite un compte et un serveur.</p>
+<p class="muted" style="margin-bottom:0">Version bêta : avec ton compte, ton étendard et tes conquêtes sont enregistrés sur le serveur du jeu.</p>
 </section>
 <section class="panel hidden" id="missionPanel"><h2>📸 Mission de conquête</h2><div class="pill">OBJECTIF PHOTO</div><div class="territory" id="missionTarget"></div><div id="missionClue" class="notice"></div><p class="muted">Chaque mission correspond à un seul lieu et à une seule zone de capture. Rejoins l'objectif, prends une photo réelle sur place et vérifie ta présence GPS dans le cercle indiqué. La bêta vérifie le fichier photo et le GPS, mais ne reconnaît pas encore automatiquement le sujet de la photo.</p><input class="mission-photo" id="photo" type="file" accept="image/*" capture="environment"><img id="preview" class="preview"><div id="photoGeoStatus" class="notice" style="display:none;margin-top:8px"></div><button class="btn primary" id="claim" style="width:100%;margin-top:12px" disabled>Valider la photo et conquérir</button></section>
 <section class="panel hidden" id="characterPanel">
@@ -926,7 +926,7 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
   <strong id="profileDisplayName" style="font:700 22px Georgia,serif;color:#f2d89e">Aventurier</strong>
   
  </div>
- <div class="muted" id="profileIdentityMeta">Ton profil est enregistré sur cet appareil.</div>
+ <div class="muted" id="profileIdentityMeta">Ton profil est lié à ton compte de joueur.</div>
 </div>
 <p class="muted">Monte en grade grâce à ton expérience. Fais évoluer ton identité avec ton étendard, tes conquêtes et tes compagnons.</p>
 <div class="panel" id="heroProgressCard" style="margin:12px 0;background:linear-gradient(145deg,#1b2c45,#0d1828);border-color:#8c7041">
@@ -935,12 +935,6 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
  <div class="muted" id="heroRankNext">Encore 100 XP pour devenir Soldat.</div>
  <div class="stats" style="margin:12px 0 0"><div class="stat"><small>EXPÉRIENCE</small><strong id="heroXpValue">0 XP</strong></div><div class="stat"><small>OBJECTIFS</small><strong id="heroCaptureValue">0</strong></div><div class="stat"><small>COURONNES</small><strong id="heroCoinValue">0</strong></div></div>
  <div class="muted" id="heroRecordValue" style="margin-top:8px">Aucune capture enregistrée.</div>
-  <div id="testerPackCard" style="margin-top:12px;padding:12px;border:1px solid rgba(232,189,98,.48);border-radius:14px;background:linear-gradient(120deg,#302744,#17243a)">
-   <b style="font-family:Georgia,serif;color:#f5d58c">🧪 Pack testeur</b>
-   <div class="muted" style="margin:5px 0 10px">Débloque les grades et donne des couronnes pour essayer les équipements de la boutique sur ton héros.</div>
-   <button class="btn gold" id="activateTesterPack" type="button" style="width:100%">Activer : 10 000 XP + 50 000 couronnes</button>
-   <div class="muted" id="testerPackStatus" style="margin-top:7px">Disponible une seule fois sur cet appareil.</div>
-  </div>
  <div style="margin-top:12px;padding:12px;border:1px solid rgba(202,166,99,.35);border-radius:13px;background:linear-gradient(120deg,#24354c,#111d2e)">
   <b style="font-family:Georgia,serif;color:#f1d59a">👑 Empereur d’Alsace</b>
   <div id="heroEmperorValue" class="muted" style="margin-top:5px">Le trône est vacant : capture ton premier objectif.</div>
@@ -998,9 +992,9 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
 </div>
 <div class="pill">À venir · Création et recherche de clans</div>
 </section>
-<section class="panel hidden" id="leaderboardPanel"><h2>🏅 Classement des conquérants</h2><p class="muted">Le classement mondial apparaîtra lorsque les comptes joueurs et le serveur multijoueur seront activés. Pour le moment, voici tes statistiques locales.</p><div id="leaderboardList"></div><div class="notice">Les scores affichés ici ne sont pas encore comparés aux autres joueurs : aucune donnée de joueur fictif n'est ajoutée.</div></section>
+<section class="panel hidden" id="leaderboardPanel"><h2>🏅 Classement des conquérants</h2><p class="muted">Le classement entre joueurs arrive bientôt. Pour le moment, voici tes statistiques.</p><div id="leaderboardList"></div><div class="notice">Les scores affichés ici ne sont pas encore comparés aux autres joueurs : aucune donnée de joueur fictif n'est ajoutée.</div></section>
 <section class="panel" id="activityPanel"><h2>🏆 Activité</h2><div id="activityList" class="muted">Aucune conquête pour le moment.</div></section>
-<div class="notice">Bêta V1.4.0 : boutique recentrée sur les 12 compagnons illustrés, affichés derrière le héros une fois équipés. Objectifs photo à Haguenau et Strasbourg ; photo et présence GPS requises. Profil, progression, inventaire et étendard restent enregistrés localement sur cet appareil en attendant le multijoueur.</div>
+<div class="notice">Bêta V1.4.0 : boutique recentrée sur les 12 compagnons illustrés, affichés derrière le héros une fois équipés. Objectifs photo à Haguenau et Strasbourg ; photo et présence GPS requises. Avec ton compte, profil, progression, inventaire et étendard sont enregistrés sur le serveur du jeu.</div>
 </main>
 
 
@@ -1039,7 +1033,7 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
    </div>
   </section>
   <button class="btn gold" type="submit" style="width:100%;margin-top:14px">Créer mon compte et mon étendard</button>
-  <p class="muted" style="font-size:11px;margin:10px 0 0">Bêta locale : ton profil est enregistré sur cet appareil. La création de vrais comptes synchronisés entre joueurs nécessitera un serveur sécurisé.</p>
+  <p class="muted" style="font-size:11px;margin:10px 0 0">Bêta : ton compte enregistre ta progression sur le serveur du jeu (sauf en mode test, où elle reste sur cet appareil).</p>
  </form>
 </div>
 <style>
@@ -1376,7 +1370,7 @@ function renderStats(){
   $('rankNext').textContent='Grade maximal atteint : '+current.name+'.';
  }
  const n=(state.owned||[]).length;
- $('emperor').textContent=n?('Tu es actuellement Empereur d’Alsace avec '+n+' territoire'+(n>1?'s':'')+' capturé'+(n>1?'s':'')+' sur cet appareil.'):'Le trône est vacant : capture le premier territoire !';
+ $('emperor').textContent=n?('Tu es actuellement Empereur d’Alsace avec '+n+' territoire'+(n>1?'s':'')+' capturé'+(n>1?'s':'')+'.'):'Le trône est vacant : capture le premier territoire !';
  if($('heroRankValue'))$('heroRankValue').textContent=current.name;
  if($('heroLevelValue'))$('heroLevelValue').textContent='Niveau '+(idx+1);
  if($('heroXpValue'))$('heroXpValue').textContent=xp+' XP';
@@ -1388,7 +1382,7 @@ function renderStats(){
  const playerName=(state.profile&&state.profile.pseudo)||'Aventurier';
  if($('profileDisplayName'))$('profileDisplayName').textContent=playerName;
  if($('profileIdentityMeta'))$('profileIdentityMeta').textContent=(state.character.gender==='femme'?'Héroïne':'Héros')+' · '+current.name+' · Niveau '+(idx+1);
- if($('heroEmperorValue'))$('heroEmperorValue').textContent=n?('Tu détiens '+n+' objectif'+(n>1?'s':'')+' sur cet appareil. Le classement entre joueurs sera activé avec le serveur multijoueur.'):'Le trône est vacant : capture ton premier objectif.';
+ if($('heroEmperorValue'))$('heroEmperorValue').textContent=n?('Tu détiens '+n+' objectif'+(n>1?'s':'')+'. Le classement entre joueurs arrive bientôt.'):'Le trône est vacant : capture ton premier objectif.';
 
  if($('leaderboardList'))$('leaderboardList').innerHTML='<div style="display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #9a7a43;border-radius:14px;background:linear-gradient(110deg,#26354a,#111d2e)"><div style="font:700 26px Georgia,serif;color:#f5d58c">1</div><div style="flex:1"><b>'+esc(playerName)+'</b><div class="muted">'+current.name+' · '+xp+' XP · '+n+' objectif(s)</div></div><span class="pill">'+(n?'👑 Empereur':'🛡️ Recrue')+'</span></div>';
 }let activeShopFilter='Compagnons';
@@ -2231,28 +2225,6 @@ srvBoot();
 
 // Au démarrage, recentrer discrètement la carte sur le joueur si le navigateur autorise la géolocalisation.
 if(navigator.geolocation){navigator.geolocation.getCurrentPosition(pos=>{me=[pos.coords.latitude,pos.coords.longitude];center=me;map.setView(center,16);if(window.meMarker)map.removeLayer(window.meMarker);window.meMarker=L.circleMarker(center,{radius:8,color:'#fff',weight:3,fillColor:'#2785f5',fillOpacity:1}).addTo(map).bindPopup('Ta position GPS').openPopup();$('mapnote').textContent='Carte centrée sur ta position. '+MISSION_OBJECTIVES.length+' objectifs photo disponibles à Haguenau et Strasbourg.';},null,{enableHighAccuracy:true,timeout:7000,maximumAge:60000});}
-})();
-</script>
-<script>
-(()=>{
- const button=document.getElementById('activateTesterPack');
- if(!button)return;
- const key='cc_v111_tester_pack_used';
- if(localStorage.getItem(key)==='1'){button.disabled=true;button.textContent='Pack testeur déjà activé';const status=document.getElementById('testerPackStatus');if(status)status.textContent='Bonus déjà crédité sur cet appareil.';}
- button.addEventListener('click',()=>{
-  if(localStorage.getItem(key)==='1')return;
-  try{
-   const state=JSON.parse(localStorage.getItem('cc_v05')||localStorage.getItem('cc_v04')||'{}');
-   state.xp=Math.max(Number(state.xp)||0,10000);
-   state.coins=(Number(state.coins)||0)+50000;
-   state.activity=Array.isArray(state.activity)?state.activity:[];
-   state.activity.unshift({name:'Pack testeur activé',date:new Date().toLocaleString('fr-FR'),xp:10000,coins:50000});
-   localStorage.setItem('cc_v05',JSON.stringify(state));
-   localStorage.setItem(key,'1');
-   alert('Pack testeur activé : 10 000 XP minimum et 50 000 couronnes !');
-   location.reload();
-  }catch(error){alert('Impossible de créditer le pack testeur.');}
- });
 })();
 </script>
 <style>
