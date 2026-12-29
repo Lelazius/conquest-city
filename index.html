@@ -872,9 +872,15 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
  #characterAvatar .hero-render{z-index:3!important}
 }
 </style>
+<style>
+.tabs button{display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;min-height:68px!important;gap:5px!important;font-size:11px!important}
+.tabs button .ic{font-size:30px;line-height:1}
+main{padding-bottom:calc(115px + env(safe-area-inset-bottom))!important}
+#ccMode,#ccModeNote{display:none!important}
+</style>
 </head>
 <body>
-<header><div><div class="brand">MONUMENT <span>CONQUEST</span></div><div class="sub">V1.4.0 · PHÉNIX LÉGENDAIRE</div></div><div class="tag">BÊTA GPS</div></header>
+<header><div><div class="brand">MONUMENT <span>CONQUEST</span></div></div></header>
 <main>
 <div class="mapwrap"><div id="map"></div><div class="loading" id="loading">Génération des territoires depuis OpenStreetMap…<br>Patiente quelques secondes.</div></div>
 <div class="mapnote" id="mapnote">MONUMENT CONQUEST couvre désormais Haguenau et Strasbourg sur une même carte. Active ta position GPS pour afficher les objectifs autour de toi. Chaque cercle représente une mission photo à conquérir.</div>
@@ -911,7 +917,7 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
 <div class="flag-field" style="grid-column:1/-1"><label for="flagMotto">DEVISE (FACULTATIF)</label><input id="flagMotto" maxlength="32" placeholder="Ex. Unis dans la conquête" autocomplete="off"></div>
 </div>
 <button class="btn primary" id="saveBanner" style="width:100%;margin-top:12px">Enregistrer mon étendard</button>
-<p class="muted" style="margin-bottom:0">Version bêta : avec ton compte, ton étendard et tes conquêtes sont enregistrés sur le serveur du jeu.</p>
+<p class="muted" style="margin-bottom:0">Avec ton compte, ton étendard et tes conquêtes sont enregistrés sur le serveur du jeu.</p>
 </section>
 <section class="panel hidden" id="missionPanel"><h2>📸 Mission de conquête</h2><div class="pill">OBJECTIF PHOTO</div><div class="territory" id="missionTarget"></div><div id="missionClue" class="notice"></div><p class="muted">Chaque mission correspond à un seul lieu et à une seule zone de capture. Rejoins l'objectif, prends une photo réelle sur place et vérifie ta présence GPS dans le cercle indiqué. La bêta vérifie le fichier photo et le GPS, mais ne reconnaît pas encore automatiquement le sujet de la photo.</p><input class="mission-photo" id="photo" type="file" accept="image/*" capture="environment"><img id="preview" class="preview"><div id="photoGeoStatus" class="notice" style="display:none;margin-top:8px"></div><button class="btn primary" id="claim" style="width:100%;margin-top:12px" disabled>Valider la photo et conquérir</button></section>
 <section class="panel hidden" id="characterPanel">
@@ -994,7 +1000,6 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
 </section>
 <section class="panel hidden" id="leaderboardPanel"><h2>🏅 Classement des conquérants</h2><p class="muted">Le classement entre joueurs arrive bientôt. Pour le moment, voici tes statistiques.</p><div id="leaderboardList"></div><div class="notice">Les scores affichés ici ne sont pas encore comparés aux autres joueurs : aucune donnée de joueur fictif n'est ajoutée.</div></section>
 <section class="panel" id="activityPanel"><h2>🏆 Activité</h2><div id="activityList" class="muted">Aucune conquête pour le moment.</div></section>
-<div class="notice">Bêta V1.4.0 : boutique recentrée sur les 12 compagnons illustrés, affichés derrière le héros une fois équipés. Objectifs photo à Haguenau et Strasbourg ; photo et présence GPS requises. Avec ton compte, profil, progression, inventaire et étendard sont enregistrés sur le serveur du jeu.</div>
 </main>
 
 
@@ -1033,7 +1038,6 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
    </div>
   </section>
   <button class="btn gold" type="submit" style="width:100%;margin-top:14px">Créer mon compte et mon étendard</button>
-  <p class="muted" style="font-size:11px;margin:10px 0 0">Bêta : ton compte enregistre ta progression sur le serveur du jeu (sauf en mode test, où elle reste sur cet appareil).</p>
  </form>
 </div>
 <style>
@@ -1245,7 +1249,7 @@ input,select,textarea,.flag-field select,.flag-field input{background:#0b192a!im
 })();
 </script>
 
-<nav class="tabs"><button class="active" data-tab="map">🗺️ Carte</button><button data-tab="hero">🛡️ Héros</button><button data-tab="shop">🛒 Boutique</button><button data-tab="clan">🏰 Clan</button><button data-tab="leaderboard">🏅 Classement</button><button data-tab="activity">🏆 Activité</button></nav>
+<nav class="tabs"><button class="active" data-tab="map"><span class="ic">🗺️</span><span>Carte</span></button><button data-tab="hero"><span class="ic">🛡️</span><span>Héros</span></button><button data-tab="shop"><span class="ic">🛒</span><span>Boutique</span></button><button data-tab="clan"><span class="ic">🏰</span><span>Clan</span></button><button data-tab="leaderboard"><span class="ic">🏅</span><span>Classement</span></button><button data-tab="activity"><span class="ic">🏆</span><span>Activité</span></button></nav>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
 <script>
 (()=>{
@@ -1764,7 +1768,7 @@ let serverPoints={},srvSkew=0,myPseudo='',srvApplying=false,pushTimer=null;
 const API='/api';
 const srvToken=()=>localStorage.getItem('cc_token')||'';
 const srvNow=()=>Date.now()+srvSkew;
-const isLocalMode=()=>localStorage.getItem('cc_mode')==='local';
+const isLocalMode=()=>false;
 function getPos(ok,ko,opt){
  if(isLocalMode()&&localStorage.getItem('cc_tp')!=='0'&&selected&&selected.kind==='objective'){ok({coords:{latitude:selected.lat,longitude:selected.lon,accuracy:8}});return}
  navigator.geolocation.getCurrentPosition(ok,ko,opt);
@@ -1845,9 +1849,9 @@ async function remoteApi(method,path,{body,form}={}){
  let b;if(form)b=form;else if(body){b=JSON.stringify(body);h['content-type']='application/json'}
  try{
   const res=await fetch(API+path,{method,headers:h,body:b});let data=null;try{data=await res.json()}catch(e){}
-  if(data===null)return {ok:false,status:res.status||0,data:{noServer:true,message:'Le serveur du jeu n’est pas installé (API introuvable). Utilise le mode test ci-dessous pour essayer le jeu.'}};
+  if(data===null)return {ok:false,status:res.status||0,data:{noServer:true,message:'Serveur du jeu introuvable.'}};
   return {ok:res.ok,status:res.status,data};
- }catch(e){return {ok:false,status:0,data:{noServer:true,message:'Serveur injoignable. Vérifie ta connexion, ou utilise le mode test ci-dessous.'}}}
+ }catch(e){return {ok:false,status:0,data:{noServer:true,message:'Serveur injoignable. Vérifie ta connexion et réessaie.'}}}
 }
 async function api(method,path,opt={}){
  const r=isLocalMode()?localApi(method,path,opt):await remoteApi(method,path,opt);
@@ -2142,6 +2146,12 @@ $('claim').onclick=()=>{
  const reset=()=>{$('claim').disabled=false;$('claim').textContent='Valider la photo et conquérir'};
  $('claim').disabled=true;$('claim').textContent='Vérification…';
  getPos(async pos=>{
+  const pr=await api('GET','/points');
+  if(!pr.ok){reset();alert('Impossible de vérifier le délai entre deux captures. Réessaie.');return}
+  const ms=v=>typeof v==='number'?v:Date.parse(v),moi=(localStorage.getItem('cc_pseudo')||'').toLowerCase();
+  const last=Math.max(0,...pr.data.points.filter(p=>String(p.owner&&p.owner.pseudo).toLowerCase()===moi).map(p=>ms(p.capturedAt)||0));
+  const wait=last+10*60000-(ms(pr.data.now)||Date.now());
+  if(wait>0){reset();alert('Patiente encore '+Math.ceil(wait/60000)+' min avant ta prochaine capture.');return}
   const acc=Math.round(pos.coords.accuracy||0);
   const fd=new FormData();fd.set('objective',o.id);fd.set('lat',pos.coords.latitude);fd.set('lon',pos.coords.longitude);fd.set('acc',acc);
   fd.set('photo',await shrinkPhoto(pendingPhoto),'capture.jpg');
