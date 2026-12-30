@@ -998,7 +998,7 @@ main{padding-bottom:calc(115px + env(safe-area-inset-bottom))!important}
 </div>
 <div class="pill">À venir · Création et recherche de clans</div>
 </section>
-<section class="panel hidden" id="leaderboardPanel"><h2>🏅 Classement des conquérants</h2><p class="muted" id="ccRankNote"></p><div id="ccRank"></div><div id="leaderboardList"></div><div class="notice">Les scores affichés ici ne sont pas encore comparés aux autres joueurs : aucune donnée de joueur fictif n'est ajoutée.</div></section>
+<section class="panel hidden" id="leaderboardPanel"><h2>🏅 Classement des conquérants</h2><p class="muted" id="ccRankNote"></p><div id="ccRank"></div></section>
 <section class="panel" id="activityPanel"><h2>🏆 Activité</h2><div id="activityList" class="muted">Aucune conquête pour le moment.</div></section>
 </main>
 
@@ -1858,6 +1858,25 @@ async function api(method,path,opt={}){
  if(r.status===401&&path!=='/login'&&path!=='/register'){localStorage.removeItem('cc_token');showAuth()}
  return r;
 }
+(()=>{
+ const box=document.getElementById('ccRank'),note=document.getElementById('ccRankNote');
+ async function load(){
+  note.textContent='Chargement du classement…';
+  let rows,xp=true;
+  const r=await api('GET','/leaderboard');
+  if(r.ok&&Array.isArray(r.data.players)){rows=r.data.players}
+  else{
+   const q=await api('GET','/points');
+   if(!q.ok){note.textContent='Classement indisponible pour le moment.';return}
+   const c={};q.data.points.forEach(p=>{const n=p.owner.pseudo;c[n]=(c[n]||0)+1});
+   rows=Object.entries(c).map(([pseudo,captures])=>({pseudo,captures}));xp=false;
+  }
+  rows.sort((a,b)=>(b.xp||0)-(a.xp||0)||(b.captures||0)-(a.captures||0));
+  note.textContent=!rows.length?'Aucun point capturé pour le moment.':xp?'Classés par expérience, puis par captures.':'Classés par nombre de points détenus actuellement.';
+  box.replaceChildren(...rows.slice(0,100).map((p,i)=>{const d=document.createElement('div');d.className='activity';d.textContent=(i+1)+'. '+p.pseudo+' · '+(xp?(p.xp||0)+' XP · ':'')+(p.captures||0)+(xp?' capture':' point')+(p.captures>1?'s':'');return d}));
+ }
+ document.querySelector('[data-tab="leaderboard"]').addEventListener('click',load);
+})();
 function applyMe(me,{appearance=true,profile=false}={}){
  srvApplying=true;
  try{
@@ -2522,27 +2541,6 @@ header .brand{font-size:clamp(17px,5.4vw,27px)!important;letter-spacing:.5px!imp
 .cc-proof{display:flex;gap:10px;align-items:center;margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04)}
 .cc-proof img{width:76px;height:58px;object-fit:cover;border-radius:8px}
 </style>
-<script>
-(()=>{
- const box=document.getElementById('ccRank'),note=document.getElementById('ccRankNote');
- async function load(){
-  note.textContent='Chargement du classement…';
-  let rows,xp=true;
-  const r=await api('GET','/leaderboard');
-  if(r.ok&&Array.isArray(r.data.players)){rows=r.data.players}
-  else{
-   const q=await api('GET','/points');
-   if(!q.ok){note.textContent='Classement indisponible pour le moment.';return}
-   const c={};q.data.points.forEach(p=>{const n=p.owner.pseudo;c[n]=(c[n]||0)+1});
-   rows=Object.entries(c).map(([pseudo,captures])=>({pseudo,captures}));xp=false;
-  }
-  rows.sort((a,b)=>(b.xp||0)-(a.xp||0)||(b.captures||0)-(a.captures||0));
-  note.textContent=!rows.length?'Aucun point capturé pour le moment.':xp?'Classés par expérience, puis par captures.':'Classés par nombre de points détenus actuellement.';
-  box.replaceChildren(...rows.slice(0,100).map((p,i)=>{const d=document.createElement('div');d.className='activity';d.textContent=(i+1)+'. '+p.pseudo+' · '+(xp?(p.xp||0)+' XP · ':'')+(p.captures||0)+(xp?' capture':' point')+(p.captures>1?'s':'');return d}));
- }
- document.querySelector('[data-tab="leaderboard"]').addEventListener('click',load);
-})();
-</script>
 <style>
 html body #characterAvatar{height:400px!important;min-height:400px!important}
 html body #characterAvatar .hero-stage{height:380px!important;min-height:380px!important}
