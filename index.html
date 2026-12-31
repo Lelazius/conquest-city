@@ -1889,6 +1889,7 @@ async function ccJournal(){
  box.replaceChildren(el('h3','🔥 Série : '+j.streak+' jour'+(j.streak>1?'s':'')),el('p',j.today?'Bonus du jour obtenu.':'Capture un point aujourd’hui pour ton bonus.'));
  if(pet)box.append(el('h3','🐾 Compagnon : niveau '+lvl),el('p',lvl===3?'Niveau maximum atteint.':n+' / '+(lvl===1?5:15)+' captures avec lui pour le niveau '+(lvl+1)+'.'));
  box.append(el('h3','🎖️ Badges'),...j.badges.map(b=>{const d=el('div',b.icon+' '+b.name+' · '+b.goal+' ('+b.n+'/'+b.max+')','opacity:'+(b.n>=b.max?1:.45));d.className='activity';return d}));
+ (j.sections||[]).forEach(q=>box.append(el('h3',q.title),...q.lines.map(l=>{const d=el('div',(l.done?'✅ ':'▫️ ')+l.text,'opacity:'+(l.done?1:.6));d.className='activity';return d})));
  if(j.news.length){
   const pop=el('div','','position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:99000;background:#172b43;color:#f4ead5;border:1px solid #e8bd62;border-radius:14px;padding:14px');
   j.news.forEach(x=>pop.append(el('p','⚔️ '+x.message.replace(/\{(.+)\}/,(m,id)=>(MISSION_OBJECTIVES.find(o=>o.id===id)||{name:id}).name),'margin:4px 0')));
