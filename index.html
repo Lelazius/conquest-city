@@ -1374,7 +1374,7 @@ function renderStats(){
   $('rankNext').textContent='Grade maximal atteint : '+current.name+'.';
  }
  const n=(state.owned||[]).length;
- $('emperor').textContent=n?('Tu es actuellement Empereur d’Alsace avec '+n+' territoire'+(n>1?'s':'')+' capturé'+(n>1?'s':'')+'.'):'Le trône est vacant : capture le premier territoire !';
+ $('emperor').textContent=window.ccEmperor?window.ccEmperor+' est Empereur d’Alsace.':'Le trône est vacant : sois seul en tête pour le prendre.';
  if($('heroRankValue'))$('heroRankValue').textContent=current.name;
  if($('heroLevelValue'))$('heroLevelValue').textContent='Niveau '+(idx+1);
  if($('heroXpValue'))$('heroXpValue').textContent=xp+' XP';
@@ -1386,7 +1386,7 @@ function renderStats(){
  const playerName=(state.profile&&state.profile.pseudo)||'Aventurier';
  if($('profileDisplayName'))$('profileDisplayName').textContent=playerName;
  if($('profileIdentityMeta'))$('profileIdentityMeta').textContent=(state.character.gender==='femme'?'Héroïne':'Héros')+' · '+current.name+' · Niveau '+(idx+1);
- if($('heroEmperorValue'))$('heroEmperorValue').textContent=n?('Tu détiens '+n+' objectif'+(n>1?'s':'')+'. Le classement entre joueurs arrive bientôt.'):'Le trône est vacant : capture ton premier objectif.';
+ if($('heroEmperorValue'))$('heroEmperorValue').textContent=window.ccEmperor?window.ccEmperor+' est Empereur d’Alsace.':'Le trône est vacant : sois seul en tête pour le prendre.';
 
  if($('leaderboardList'))$('leaderboardList').innerHTML='<div style="display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #9a7a43;border-radius:14px;background:linear-gradient(110deg,#26354a,#111d2e)"><div style="font:700 26px Georgia,serif;color:#f5d58c">1</div><div style="flex:1"><b>'+esc(playerName)+'</b><div class="muted">'+current.name+' · '+xp+' XP · '+n+' objectif(s)</div></div><span class="pill">'+(n?'👑 Empereur':'🛡️ Recrue')+'</span></div>';
 }let activeShopFilter='Compagnons';
@@ -1875,12 +1875,14 @@ async function api(method,path,opt={}){
   }
   rows.sort((a,b)=>(b.xp||0)-(a.xp||0)||(b.captures||0)-(a.captures||0));
   note.textContent=!rows.length?'Aucun point capturé pour le moment.':xp?'Classés par expérience, puis par captures.':'Classés par nombre de points détenus actuellement.';
-  box.replaceChildren(...rows.slice(0,100).map((p,i)=>{const d=document.createElement('div');d.className='activity';d.textContent=(i+1)+'. '+p.pseudo+' · '+(xp?(p.xp||0)+' XP · ':'')+(p.captures||0)+(xp?' capture':' point')+(p.captures>1?'s':'');return d}));
+  box.replaceChildren(...rows.slice(0,100).map((p,i)=>{const d=document.createElement('div');d.className='activity';d.textContent=(i+1)+'. '+(r.ok&&r.data.emperor===p.pseudo?'👑 Empereur d’Alsace · ':'')+p.pseudo+' · '+(xp?(p.xp||0)+' XP · ':'')+(p.captures||0)+(xp?' capture':' point')+(p.captures>1?'s':'');return d}));
  }
  document.querySelector('[data-tab="leaderboard"]').addEventListener('click',load);
 })();
 async function ccJournal(){
- if(!srvToken())return; const r=await api('GET','/journal'); if(!r.ok)return; const j=r.data;
+ if(!srvToken())return; const r=await api('GET','/journal'); if(!r.ok)return; const j=r.data;window.ccEmperor=j.emperor;
+ const he=document.getElementById('heroEmperorValue');
+ for(const e of [he,document.getElementById('emperor')])if(e)e.textContent=j.emperor?j.emperor+' est Empereur d’Alsace.':'Le trône est vacant : sois seul en tête pour le prendre.';
  const el=(tag,txt,css)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;if(css)e.style.cssText=css;return e};
  let box=document.getElementById('ccJournal');
  if(!box){box=el('div','','margin:12px 0');box.id='ccJournal';document.getElementById('activityPanel').appendChild(box)}
@@ -1940,6 +1942,15 @@ function applyObjectiveState(o){
  $('territoryMeta').textContent=meta;
  $('objectiveStats').innerHTML='<span class="pill">📍 Rayon '+o.radius+' m</span><span class="pill">⭐ '+o.xp+' XP</span><span class="pill">🪙 '+o.coins+' Couronnes</span><span class="pill">'+pill+'</span>';
  $('startMission').disabled=dis;$('startMission').textContent=btn;
+let wb=document.getElementById('ccWall');
+if(!wb){wb=document.createElement('button');wb.id='ccWall';wb.type='button';wb.className='btn gold';wb.style.cssText='width:100%;margin-top:8px';$('startMission').after(wb)}
+wb.hidden=!i.mine;wb.textContent='🧱 Muraille : +8 h de protection · 🪙 150';
+wb.onclick=async()=>{
+ if(!confirm('Acheter une muraille pour 150 couronnes ?'))return;
+ wb.disabled=true;const r=await api('POST','/wall',{body:{objective:o.id}});wb.disabled=false;
+ if(!r.ok){alert(r.data.message||'Achat impossible.');return}
+ applyMe(r.data.me,{appearance:false});await loadPoints();alert('Muraille construite.');
+};
  showOwnerCard(o);
 }
 function ownerAvatarHtml(owner,H){
