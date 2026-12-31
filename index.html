@@ -1489,6 +1489,7 @@ function companionArt(id,large=false){
 }
 function rememberPet(){const n=localStorage.getItem('cc_pseudo');if(n)localStorage.setItem('cc_pet_'+n.toLowerCase(),((state.character||{}).equipped||{}).Compagnon||'')}
 function normalizeInventory(){
+ if(window.ccServerInv){state.character=state.character||{equipped:{}};state.character.inventory=[...window.ccServerInv];try{localStorage.setItem('cc_inventory_v1',JSON.stringify(window.ccServerInv))}catch(e){}return [...window.ccServerInv];}
  state.character=state.character||{equipped:{},inventory:[]};
  state.character.equipped=state.character.equipped||{};
  const ids=[];
@@ -1899,7 +1900,7 @@ function applyMe(me,{appearance=true,profile=false}={}){
  try{
   myPseudo=me.pseudo;state.xp=me.xp;state.coins=me.coins;
   state.character=state.character||{equipped:{},inventory:[]};
-  state.character.inventory=me.inventory||[];
+  state.character.inventory=me.inventory||[];window.ccServerInv=me.inventory||[];
   state.character.gender=me.gender;state.character.equipped=Object.assign({},me.equipped||{});
 const kept=localStorage.getItem('cc_pet_'+String(me.pseudo).toLowerCase());
 if(kept&&!state.character.equipped.Compagnon&&(me.inventory||[]).includes(kept)){state.character.equipped.Compagnon=kept;api('PUT','/me',{body:{gender:me.gender,banner:me.banner,equipped:state.character.equipped}})}
