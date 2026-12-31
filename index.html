@@ -999,7 +999,7 @@ main{padding-bottom:calc(115px + env(safe-area-inset-bottom))!important}
 <div class="pill">À venir · Création et recherche de clans</div>
 </section>
 <section class="panel hidden" id="leaderboardPanel"><h2>🏅 Classement des conquérants</h2><p class="muted" id="ccRankNote"></p><div id="ccRank"></div></section>
-<section class="panel" id="activityPanel"><h2>🏆 Activité</h2><div id="activityList" class="muted">Aucune conquête pour le moment.</div></section>
+<section class="panel" id="activityPanel"><h2>📜 Quêtes et récompenses</h2><div id="activityList" hidden>Aucune conquête pour le moment.</div></section>
 </main>
 
 
@@ -1249,7 +1249,7 @@ main{padding-bottom:calc(115px + env(safe-area-inset-bottom))!important}
 })();
 </script>
 
-<nav class="tabs"><button class="active" data-tab="map"><span class="ic">🗺️</span><span>Carte</span></button><button data-tab="hero"><span class="ic">🛡️</span><span>Héros</span></button><button data-tab="shop"><span class="ic">🛒</span><span>Boutique</span></button><button data-tab="clan"><span class="ic">🏰</span><span>Clan</span></button><button data-tab="leaderboard"><span class="ic">🏅</span><span>Classement</span></button><button data-tab="activity"><span class="ic">🏆</span><span>Activité</span></button></nav>
+<nav class="tabs"><button class="active" data-tab="map"><span class="ic">🗺️</span><span>Carte</span></button><button data-tab="hero"><span class="ic">🛡️</span><span>Héros</span></button><button data-tab="shop"><span class="ic">🛒</span><span>Boutique</span></button><button data-tab="clan"><span class="ic">🏰</span><span>Clan</span></button><button data-tab="leaderboard"><span class="ic">🏅</span><span>Classement</span></button><button data-tab="activity"><span class="ic">📜</span><span>Quêtes</span></button></nav>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
 <script>
 (()=>{
@@ -1883,7 +1883,7 @@ async function ccJournal(){
  if(!srvToken())return; const r=await api('GET','/journal'); if(!r.ok)return; const j=r.data;
  const el=(tag,txt,css)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;if(css)e.style.cssText=css;return e};
  let box=document.getElementById('ccJournal');
- if(!box){box=el('div','','margin:12px 0');box.id='ccJournal';document.getElementById('characterPanel').appendChild(box)}
+ if(!box){box=el('div','','margin:12px 0');box.id='ccJournal';document.getElementById('activityPanel').appendChild(box)}
  const pet=((state.character||{}).equipped||{}).Compagnon,n=j.pets[pet]||0,lvl=n>=15?3:n>=5?2:1;
  document.getElementById('characterAvatar').dataset.petLevel=pet?lvl:1;
  box.replaceChildren(el('h3','🔥 Série : '+j.streak+' jour'+(j.streak>1?'s':'')),el('p',j.today?'Bonus du jour obtenu.':'Capture un point aujourd’hui pour ton bonus.'));
@@ -1896,6 +1896,7 @@ async function ccJournal(){
   const ok=el('button','OK');ok.className='btn gold';ok.onclick=()=>pop.remove();pop.append(ok);document.body.append(pop);
  }
 }
+document.addEventListener('click',e=>{if(e.target.closest('[data-tab="activity"]'))ccJournal()});
 function applyMe(me,{appearance=true,profile=false}={}){
  srvApplying=true;
  try{
@@ -2605,5 +2606,6 @@ html body #characterAvatar[data-pet-level="3"] .hero-companion-slot{filter:drop-
 <script>
 document.addEventListener('error',e=>{const m=e.target;if(m.tagName==='IMG'&&m.src.includes('commons.wikimedia.org'))m.replaceWith(Object.assign(document.createElement('div'),{className:'muted',textContent:'Photo indisponible'}))},true);
 </script>
+<style>#activityList{display:none!important}</style>
 </body>
 </html>
