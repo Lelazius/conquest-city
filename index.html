@@ -1899,6 +1899,54 @@ async function ccJournal(){
  }
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-tab="activity"]'))ccJournal()});
+function ccExtras(){
+ const mk=(tag,txt,cls,css)=>{const e=document.createElement(tag);e.textContent=txt||'';if(cls)e.className=cls;if(css)e.style.cssText=css;if(tag==='button')e.type='button';return e};
+ const full='width:100%;margin-top:8px';
+ // Autour de moi
+ const near=mk('button','📍 Autour de moi','btn gold',full),list=mk('div');
+ document.getElementById('gps').after(near,list);
+ near.onclick=()=>{near.disabled=true;navigator.geolocation.getCurrentPosition(pos=>{
+  near.disabled=false;const {latitude:a,longitude:b}=pos.coords,r=Math.PI/180;
+  const m=o=>12742000*Math.asin(Math.sqrt(Math.sin((o.lat-a)*r/2)**2+Math.cos(a*r)*Math.cos(o.lat*r)*Math.sin((o.lon-b)*r/2)**2));
+  list.replaceChildren(...MISSION_OBJECTIVES.map(o=>[m(o),o]).sort((x,y)=>x[0]-y[0]).slice(0,5).map(([d,o])=>{
+   const e=mk('button',o.icon+' '+o.name+' · '+(d<1000?Math.round(d)+' m':(d/1000).toFixed(1)+' km'),'btn',full);
+   e.onclick=()=>{selectObjective(o);document.getElementById('startMission').scrollIntoView({block:'center'})};return e}));
+ },()=>{near.disabled=false;alert('Position introuvable.')},{enableHighAccuracy:true,timeout:15000})};
+ // Signaler un lieu
+ const rp=mk('button','⚠️ Signaler ce lieu','btn',full);document.getElementById('startMission').after(rp);
+ rp.onclick=async()=>{
+  if(!selectedId){alert('Choisis d’abord un lieu sur la carte.');return}
+  const reason=prompt('Quel est le problème ? (mal placé, inaccessible, fermé, mauvaise photo…)');if(!reason)return;
+  const q=await api('POST','/report',{body:{objective:selectedId,reason}});alert(q.ok?'Merci, signalement envoyé.':q.data.message||'Envoi impossible.');
+ };
+ // Code de secours et signalements
+ const panel=document.getElementById('activityPanel'),code=mk('button','🔑 Obtenir mon code de secours','btn',full);panel.append(code);
+ code.onclick=async()=>{const q=await api('POST','/recovery',{body:{}});if(!q.ok){alert(q.data.message||'Impossible pour le moment.');return}
+  prompt('Note ce code et garde-le en lieu sûr. Il remplace l’ancien et ne sert qu’une fois.',q.data.code)};
+ if((localStorage.getItem('cc_pseudo')||'').toLowerCase()==='lelazius'){
+  const see=mk('button','📬 Voir les signalements','btn',full),out=mk('div');panel.append(see,out);
+  see.onclick=async()=>{const q=await api('GET','/reports');if(!q.ok)return;
+   out.replaceChildren(...(q.data.reports.length?q.data.reports.map(x=>mk('div',x.name+' — '+x.reason+' ('+x.player+')','activity')):[mk('p','Aucun signalement.')]))};
+ }
+ // Mot de passe oublié (écran de connexion)
+ document.addEventListener('click',async e=>{
+  if(e.target.id!=='ccForgot')return;
+  const pseudo=document.getElementById('ccPseudo').value.trim(),password=document.getElementById('ccPass').value;
+  if(!pseudo||password.length<8){alert('Écris ton pseudo et un NOUVEAU mot de passe (8 caractères minimum), puis appuie de nouveau.');return}
+  const c=prompt('Ton code de secours :');if(!c)return;
+  const q=await api('POST','/reset',{body:{pseudo,password,code:c}});
+  if(!q.ok){alert(q.data.message||'Impossible pour le moment.');return}
+  localStorage.setItem('cc_token',q.data.token);localStorage.setItem('cc_pseudo',q.data.me.pseudo);location.reload();
+ });
+ // Tutoriel
+ if(!localStorage.getItem('cc_tuto')){
+  const steps=[['🚶','Approche-toi','Choisis un lieu sur la carte et rends-toi sur place.'],['📸','Photographie','Prends le lieu en photo pour le conquérir. Attends 10 minutes entre deux captures.'],['🧱','Protège','Ton point est protégé 6 h. Une muraille ajoute 8 h.']];
+  const box=mk('div','','','position:fixed;inset:0;z-index:99500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;text-align:center;background:#08101f;color:#f4ead5');
+  let n=0;const show=()=>{const [i,h,x]=steps[n],ok=mk('button',n<2?'Suivant':'Jouer','btn gold');ok.onclick=()=>{if(++n<3)show();else{localStorage.setItem('cc_tuto','1');box.remove()}};box.replaceChildren(mk('div',i,'','font-size:56px'),mk('h2',h),mk('p',x),ok)};
+  show();document.body.append(box);
+ }
+}
+document.addEventListener('DOMContentLoaded',ccExtras);
 function applyMe(me,{appearance=true,profile=false}={}){
  srvApplying=true;
  try{
@@ -2245,7 +2293,7 @@ function showAuth(){
  if(document.getElementById('ccAuth'))return;
  const d=document.createElement('div');d.id='ccAuth';
  d.style.cssText='position:fixed;inset:0;z-index:99999;background:#07101e;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto';
- d.innerHTML='<form id="ccAuthForm" style="width:100%;max-width:380px;background:#101c31;border:1px solid #6b5a33;border-radius:22px;padding:22px;color:#f1e7c9"><img data-cc-logo alt="Monument Conquest" style="display:block;width:72%;max-width:260px;margin:0 auto 4px"><p class="muted" style="text-align:center;margin:6px 0 16px">Connecte-toi pour conquérir l’Alsace</p><input id="ccPseudo" placeholder="Pseudo" autocomplete="username" maxlength="18" style="width:100%;margin:6px 0"><div style="position:relative;margin:6px 0"><input id="ccPass" type="password" placeholder="Mot de passe (8 caractères min.)" autocomplete="current-password" style="width:100%;margin:0;padding-right:52px"><button id="ccEye" type="button" aria-label="Afficher le mot de passe" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:40px;background:none;border:0;font-size:22px">👁️</button></div><div id="ccAuthMsg" style="min-height:20px;color:#ff9a9a;font-size:13px;margin:6px 0"></div><button id="ccLogin" type="submit" style="width:100%;margin-top:6px;padding:14px;border-radius:14px;border:1px solid #e8c777;background:linear-gradient(180deg,#e8c777,#b98a2e);color:#1b1305;font:800 15px system-ui,sans-serif;letter-spacing:.5px">SE CONNECTER</button><button type="button" id="ccRegister" style="width:100%;margin-top:10px;padding:13px;border-radius:14px;border:1px solid #6b5a33;background:transparent;color:#f2d89e;font:700 14px system-ui,sans-serif">Créer un compte</button><button type="button" id="ccMode" style="width:100%;margin-top:16px;padding:11px;border-radius:14px;border:1px dashed #4b6b8f;background:rgba(75,107,143,.12);color:#9fc4ee;font:600 13px system-ui,sans-serif"></button><div id="ccModeNote" style="font-size:12px;color:#7f93ad;margin-top:8px;text-align:center"></div></form>';
+ d.innerHTML='<form id="ccAuthForm" style="width:100%;max-width:380px;background:#101c31;border:1px solid #6b5a33;border-radius:22px;padding:22px;color:#f1e7c9"><img data-cc-logo alt="Monument Conquest" style="display:block;width:72%;max-width:260px;margin:0 auto 4px"><p class="muted" style="text-align:center;margin:6px 0 16px">Connecte-toi pour conquérir l’Alsace</p><input id="ccPseudo" placeholder="Pseudo" autocomplete="username" maxlength="18" style="width:100%;margin:6px 0"><button id="ccForgot" type="button" style="background:none;border:0;color:#e8bd62;text-decoration:underline;padding:8px 0">Mot de passe oublié ?</button><div style="position:relative;margin:6px 0"><input id="ccPass" type="password" placeholder="Mot de passe (8 caractères min.)" autocomplete="current-password" style="width:100%;margin:0;padding-right:52px"><button id="ccEye" type="button" aria-label="Afficher le mot de passe" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:40px;background:none;border:0;font-size:22px">👁️</button></div><div id="ccAuthMsg" style="min-height:20px;color:#ff9a9a;font-size:13px;margin:6px 0"></div><button id="ccLogin" type="submit" style="width:100%;margin-top:6px;padding:14px;border-radius:14px;border:1px solid #e8c777;background:linear-gradient(180deg,#e8c777,#b98a2e);color:#1b1305;font:800 15px system-ui,sans-serif;letter-spacing:.5px">SE CONNECTER</button><button type="button" id="ccRegister" style="width:100%;margin-top:10px;padding:13px;border-radius:14px;border:1px solid #6b5a33;background:transparent;color:#f2d89e;font:700 14px system-ui,sans-serif">Créer un compte</button><button type="button" id="ccMode" style="width:100%;margin-top:16px;padding:11px;border-radius:14px;border:1px dashed #4b6b8f;background:rgba(75,107,143,.12);color:#9fc4ee;font:600 13px system-ui,sans-serif"></button><div id="ccModeNote" style="font-size:12px;color:#7f93ad;margin-top:8px;text-align:center"></div></form>';
  document.body.appendChild(d);d.querySelectorAll('[data-cc-logo]').forEach(i=>i.src=window.CC_LOGO);
  const go=async mode=>{
   const pseudo=d.querySelector('#ccPseudo').value.trim(),password=d.querySelector('#ccPass').value,msg=d.querySelector('#ccAuthMsg');msg.textContent='…';

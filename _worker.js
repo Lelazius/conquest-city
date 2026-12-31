@@ -24,6 +24,8 @@ async function setup(db){
  for(const c of ['players ADD COLUMN dist REAL DEFAULT 0','players ADD COLUMN last_obj TEXT'])try{await db.prepare('ALTER TABLE '+c).run()}catch(e){}
  await db.prepare('CREATE TABLE IF NOT EXISTS rewards(player TEXT,key TEXT,PRIMARY KEY(player,key))').run();
  await db.prepare('CREATE TABLE IF NOT EXISTS walls(objective TEXT PRIMARY KEY,until INTEGER)').run();
+ try{await db.prepare('ALTER TABLE players ADD COLUMN recovery TEXT').run()}catch(e){}
+ await db.prepare('CREATE TABLE IF NOT EXISTS reports(player TEXT,objective TEXT,reason TEXT,at INTEGER,PRIMARY KEY(player,objective))').run();
  ready=true;
 }
 const day=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris'}).format(t);
@@ -115,6 +117,18 @@ async function api(req,db,path){
   await db.prepare('UPDATE players SET fails=0 WHERE id=?').bind(id).run();
   return session(db,p);
  }
+ if(path==='/reset'&&m==='POST'){
+  const b=await req.json().catch(()=>({})),password=String(b.password||''),p=await byId(db,String(b.pseudo||'').toLowerCase());
+  if(password.length<8||password.length>100)return fail(400,'BAD_PASSWORD','Nouveau mot de passe : 8 caractères minimum.');
+  if(p&&p.locked_until>now)return fail(429,'LOCKED','Trop d’essais. Réessaie dans quelques minutes.');
+  if(!p||!p.recovery||p.recovery!==await sha(String(b.code||'').trim().toLowerCase())){
+   if(p)await db.prepare('UPDATE players SET fails=(fails+1)%10,locked_until=CASE WHEN fails>=9 THEN ? ELSE 0 END WHERE id=?').bind(now+15*MIN,p.id).run();
+   return fail(401,'BAD_CODE','Pseudo ou code de secours incorrect.');
+  }
+  const salt=random();
+  await db.batch([db.prepare('UPDATE players SET salt=?,pass=?,recovery=NULL,fails=0 WHERE id=?').bind(salt,await hashPass(password,salt),p.id),db.prepare('DELETE FROM sessions WHERE player=?').bind(p.id)]);
+  return session(db,p);
+ }
  if(path==='/points'&&m==='GET'){
   const {results}=await db.prepare('SELECT t.*,p.pseudo,p.gender,p.banner,p.equipped FROM points t JOIN players p ON p.id=t.owner').all();
   return json(200,{now,points:results.map(r=>({objective:r.objective,capturedAt:r.captured_at,protectedUntil:r.protected_until,owner:{pseudo:r.pseudo,gender:r.gender,banner:parse(r.banner,null),pet:parse(r.equipped,{}).Compagnon||null}}))});
@@ -146,6 +160,22 @@ async function api(req,db,path){
   const r=await db.prepare('UPDATE players SET coins=coins-?,inventory=? WHERE id=? AND coins>=? AND inventory=?').bind(cost,JSON.stringify([...inv,itemId]),me.id,cost,me.inventory).run();
   if(!r.meta.changes)return fail(409,'RETRY','Réessaie.');
   return json(200,pub(await byId(db,me.id)));
+ }
+ if(path==='/recovery'&&m==='POST'){
+  const code=random().slice(0,12);
+  await db.prepare('UPDATE players SET recovery=? WHERE id=?').bind(await sha(code),me.id).run();
+  return json(200,{code});
+ }
+ if(path==='/report'&&m==='POST'){
+  const b=await req.json().catch(()=>({})),o=String(b.objective||''),reason=String(b.reason||'').slice(0,200);
+  if(!Object.hasOwn(DATA.o,o)||!reason)return fail(400,'BAD_REPORT','Signalement incomplet.');
+  await db.prepare('INSERT OR REPLACE INTO reports VALUES(?,?,?,?)').bind(me.id,o,reason,now).run();
+  return json(200,{ok:true});
+ }
+ if(path==='/reports'&&m==='GET'){
+  if(me.id!=='lelazius')return fail(403,'FORBIDDEN','Réservé au créateur du jeu.');
+  const {results}=await db.prepare('SELECT * FROM reports ORDER BY at DESC LIMIT 50').all();
+  return json(200,{reports:results.map(r=>({name:DATA.names[r.objective]||r.objective,player:r.player,reason:r.reason}))});
  }
  if(path==='/wall'&&m==='POST'){
   const {objective}=await req.json().catch(()=>({}));
