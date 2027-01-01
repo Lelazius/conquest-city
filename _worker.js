@@ -37,7 +37,7 @@ const BONUS=[5,10,15,20,25,30,40];
 // étendard : seuls des textes sans code sont renvoyés aux autres joueurs
 const clean=b=>{if(!b||typeof b!=='object')return null;const o={};for(const k of ['shape','symbol','primary','secondary','pattern','trim','ornament','initials','clan','motto']){if(typeof b[k]!=='string')continue;const v=b[k].replace(/[<>"'`&\\]/g,'').slice(0,40);if((k==='primary'||k==='secondary')&&!/^#[0-9a-fA-F]{6}$/.test(v))continue;o[k]=v}return o};
 const parse=(s,d)=>{try{return JSON.parse(s)??d}catch(e){return d}};
-const pub=p=>({id:p.id,pseudo:p.pseudo,xp:p.xp,coins:p.coins,gender:p.gender,armor:parse(p.extras,{}).armor||null,banner:parse(p.banner,null),equipped:parse(p.equipped,{}),inventory:parse(p.inventory,[])});
+const pub=p=>({id:p.id,pseudo:p.pseudo,xp:p.xp,coins:p.coins,gender:p.gender,armor:parse(p.extras,{}).armor||null,armors:(parse(p.extras,{}).owned||[]).filter(a=>a.startsWith('armor-')),banner:parse(p.banner,null),equipped:parse(p.equipped,{}),inventory:parse(p.inventory,[])});
 const byId=(db,id)=>db.prepare('SELECT * FROM players WHERE id=?').bind(id).first();
 async function session(db,p){
  const t=random();
