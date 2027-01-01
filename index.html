@@ -2424,6 +2424,10 @@ function showAuth(){
 async function srvBoot(){
  const lo=document.createElement('button');lo.textContent='Se déconnecter';lo.style.cssText='margin:12px auto;display:block';lo.onclick=()=>{localStorage.removeItem('cc_token');location.reload()};
  $('characterPanel').appendChild(lo);
+ const sw=document.createElement('button');sw.id='ccGender';sw.type='button';sw.className='btn';sw.style.cssText='margin:12px auto;display:block';
+ sw.textContent='🔁 Changer : Héros / Héroïne';
+ sw.onclick=()=>{state.character.gender=state.character.gender==='femme'?'homme':'femme';save();renderStats()};
+ lo.before(sw);
  if(isLocalMode()){
   const box=document.createElement('div');box.style.cssText='margin:10px 14px;padding:12px;border:1px dashed #4b6b8f;border-radius:14px;background:rgba(75,107,143,.12);color:#9fc4ee;font-size:13px';
   box.innerHTML='<b>🧪 Mode test (sans serveur)</b><div style="margin:6px 0">Un joueur « Rival » possède déjà 3 points.</div><button id="ccAdv" style="margin:3px 4px 3px 0">⏩ Avancer de 6 h</button><button id="ccTp" style="margin:3px 4px 3px 0"></button><button id="ccReset" style="margin:3px 0">🗑 Réinitialiser le test</button>';
@@ -2438,7 +2442,7 @@ async function srvBoot(){
  if(!r.ok){if(r.status!==401)$('mapnote').textContent=r.data.message||'';loadPoints();return}
  const me=r.data;myPseudo=me.pseudo;localStorage.setItem('cc_pseudo',me.pseudo);
  const pending=!(state.profile&&state.profile.pseudo);
- if(pending){applyMe(me,{appearance:false})}else if(me.banner){applyMe(me)}else{applyMe(me,{appearance:false});schedulePush()}
+ if(pending){applyMe(me,{appearance:false})}else if(me.banner){applyMe(me)}else{const g=state.character&&state.character.gender;applyMe(me,{appearance:false});if(g){state.character.gender=g;save();renderStats()}schedulePush()}
  await loadPoints();
  setInterval(()=>{if(!document.hidden)loadPoints()},30000);
 }
