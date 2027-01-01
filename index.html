@@ -1899,6 +1899,7 @@ async function ccJournal(){
  }
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-tab="activity"]'))ccJournal()});
+function ccSel(){return selected&&selected.kind==='objective'?String(selected.id).replace(/^obj-/,''):null}
 function ccExtras(){
  const mk=(tag,txt,cls,css)=>{const e=document.createElement(tag);e.textContent=txt||'';if(cls)e.className=cls;if(css)e.style.cssText=css;if(tag==='button')e.type='button';return e};
  const full='width:100%;margin-top:8px';
@@ -1912,12 +1913,22 @@ function ccExtras(){
    const e=mk('button',o.icon+' '+o.name+' · '+(d<1000?Math.round(d)+' m':(d/1000).toFixed(1)+' km'),'btn',full);
    e.onclick=()=>{selectObjective(o);document.getElementById('startMission').scrollIntoView({block:'center'})};return e}));
  },()=>{near.disabled=false;alert('Position introuvable.')},{enableHighAccuracy:true,timeout:15000})};
+ // Comptes à rebours
+ const timer=mk('div','','muted','margin-top:8px;font-weight:700');document.getElementById('startMission').after(timer);
+ const ms=v=>typeof v==='number'?v:Date.parse(v)||0,fmt=d=>{const s=Math.ceil(d/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+' h ':'')+m+' min '+String(s%60).padStart(2,'0')+' s'};
+ setInterval(()=>{
+  const now=Date.now(),moi=(localStorage.getItem('cc_pseudo')||'').toLowerCase(),lines=[],pt=ccSel()&&serverPoints[ccSel()];
+  if(pt&&ms(pt.protectedUntil)>now)lines.push('🛡️ Ce point redevient prenable dans '+fmt(ms(pt.protectedUntil)-now));
+  const last=Math.max(0,...Object.values(serverPoints).filter(x=>String(x.owner&&x.owner.pseudo).toLowerCase()===moi).map(x=>ms(x.capturedAt)));
+  if(last+600000>now)lines.push('⏳ Ta prochaine capture dans '+fmt(last+600000-now));
+  timer.textContent=lines.join('  ·  ');
+ },1000);
  // Signaler un lieu
  const rp=mk('button','⚠️ Signaler ce lieu','btn',full);document.getElementById('startMission').after(rp);
  rp.onclick=async()=>{
-  if(!selectedId){alert('Choisis d’abord un lieu sur la carte.');return}
+  if(!ccSel()){alert('Choisis d’abord un lieu sur la carte.');return}
   const reason=prompt('Quel est le problème ? (mal placé, inaccessible, fermé, mauvaise photo…)');if(!reason)return;
-  const q=await api('POST','/report',{body:{objective:selectedId,reason}});alert(q.ok?'Merci, signalement envoyé.':q.data.message||'Envoi impossible.');
+  const q=await api('POST','/report',{body:{objective:ccSel(),reason}});alert(q.ok?'Merci, signalement envoyé.':q.data.message||'Envoi impossible.');
  };
  // Code de secours et signalements
  const panel=document.getElementById('activityPanel'),code=mk('button','🔑 Obtenir mon code de secours','btn',full);panel.append(code);
