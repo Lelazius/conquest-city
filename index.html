@@ -885,7 +885,7 @@ main{padding-bottom:calc(115px + env(safe-area-inset-bottom))!important}
 <div class="mapwrap"><div id="map"></div><div class="loading" id="loading">Génération des territoires depuis OpenStreetMap…<br>Patiente quelques secondes.</div></div>
 <div class="mapnote" id="mapnote">MONUMENT CONQUEST couvre désormais Haguenau, ses environs et Strasbourg sur une même carte. Active ta position GPS pour afficher les objectifs autour de toi. Chaque cercle représente une mission photo à conquérir.</div>
 <div class="legend"><span><i class="dot" style="background:#d7dce3"></i>Objectif libre</span><span><i class="dot" style="background:#2785f5"></i>Conquis par toi</span><span><i class="dot" style="background:#f4c542"></i>Objectif sélectionné</span></div>
-<div class="actions"><button class="btn primary" id="gps" style="width:100%">◎ Ma position GPS</button><button class="btn" id="load" style="width:100%">◎ Recentrer les objectifs</button></div>
+<div class="actions"><button class="btn primary" id="gps" style="width:100%">📍<span>Ma position</span></button><button class="btn" id="load" style="width:100%">🗺️<span>Tous les lieux</span></button></div>
 <section class="panel hidden" id="selectedPanel" style="margin-top:12px"><h2>🎯 Objectif sélectionné</h2><div class="muted" id="selectionText">Appuie sur un cercle de la carte pour afficher les informations de l'objectif.</div><div id="selectionDetails" class="hidden"><div class="territory" id="territoryName"></div><div class="muted" id="territoryMeta"></div><div id="objectiveStats" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"></div><p class="muted" id="objectiveClue" style="margin:12px 0 0"></p><div id="objectivePhoto" style="margin-top:12px"></div><button class="btn gold" id="startMission" style="width:100%;margin-top:12px">📸 Démarrer la mission photo</button></div></section>
 <section class="panel hidden" id="bannerPanel">
 <h2>🏴 Mon étendard</h2>
@@ -1903,8 +1903,8 @@ function ccExtras(){
  const mk=(tag,txt,cls,css)=>{const e=document.createElement(tag);e.textContent=txt||'';if(cls)e.className=cls;if(css)e.style.cssText=css;if(tag==='button')e.type='button';return e};
  const full='width:100%;margin-top:8px';
  // Autour de moi
- const near=mk('button','📍 Autour de moi','btn gold',full),list=mk('div');
- document.getElementById('gps').after(near,list);
+ const near=mk('button','','btn gold'),list=mk('div');
+ near.append('🧭',mk('span','Autour de moi'));document.getElementById('gps').after(near);document.getElementById('load').after(list);
  near.onclick=()=>{near.disabled=true;navigator.geolocation.getCurrentPosition(pos=>{
   near.disabled=false;const {latitude:a,longitude:b}=pos.coords,r=Math.PI/180;
   const m=o=>12742000*Math.asin(Math.sqrt(Math.sin((o.lat-a)*r/2)**2+Math.cos(a*r)*Math.cos(o.lat*r)*Math.sin((o.lon-b)*r/2)**2));
@@ -2206,8 +2206,7 @@ for(const f of (grid.features||[])){
 }
 let unique=new Map(found.map(x=>[x.id,x]));
 territories=[...unique.values()].slice(0,700);if(!territories.length)throw Error('Aucune zone urbaine détectée à Haguenau. Vérifie la connexion et réessaie. Déplace légèrement la carte vers un quartier avec davantage de rues et réessaie.');draw();$('mapnote').textContent=MISSION_OBJECTIVES.length+' objectifs photo disponibles en Alsace. Haguenau, ses environs et Strasbourg partagent la même carte.';}catch(e){$('mapnote').textContent='Impossible de générer les îlots : '+(e.message||'erreur réseau')+'. Vérifie ta connexion puis réessaie.';}finally{showLoading(false);setTimeout(()=>map.invalidateSize(),150)}}
-$('gps').onclick=()=>{if(!navigator.geolocation){$('mapnote').textContent='La géolocalisation n’est pas disponible dans ce navigateur.';return} $('gps').textContent='Localisation…';navigator.geolocation.getCurrentPosition(pos=>{me=[pos.coords.latitude,pos.coords.longitude];center=me;map.setView(center,17);if(window.meMarker)map.removeLayer(window.meMarker);window.meMarker=L.circleMarker(center,{radius:9,color:'#fff',weight:3,fillColor:'#2785f5',fillOpacity:1}).addTo(map).bindPopup('Ta position GPS · précision ±'+Math.round(pos.coords.accuracy)+' m').openPopup();$('gps').textContent='◎ Ma position GPS';$('mapnote').textContent='Position GPS obtenue avec une précision d’environ '+Math.round(pos.coords.accuracy)+' m. Les objectifs proches sont visibles sur la carte.';},err=>{$('gps').textContent='◎ Ma position GPS';$('mapnote').textContent='Localisation refusée ou indisponible. Autorise la position dans les réglages du navigateur.'},{enableHighAccuracy:true,timeout:15000,maximumAge:10000})};
-$('load').textContent='◎ Recentrer les objectifs';
+$('gps').onclick=()=>{if(!navigator.geolocation){$('mapnote').textContent='La géolocalisation n’est pas disponible dans ce navigateur.';return} $('gps').textContent='Localisation…';navigator.geolocation.getCurrentPosition(pos=>{me=[pos.coords.latitude,pos.coords.longitude];center=me;map.setView(center,17);if(window.meMarker)map.removeLayer(window.meMarker);window.meMarker=L.circleMarker(center,{radius:9,color:'#fff',weight:3,fillColor:'#2785f5',fillOpacity:1}).addTo(map).bindPopup('Ta position GPS · précision ±'+Math.round(pos.coords.accuracy)+' m').openPopup();$('gps').innerHTML='📍<span>Ma position</span>';$('mapnote').textContent='Position GPS obtenue avec une précision d’environ '+Math.round(pos.coords.accuracy)+' m. Les objectifs proches sont visibles sur la carte.';},err=>{$('gps').innerHTML='📍<span>Ma position</span>';$('mapnote').textContent='Localisation refusée ou indisponible. Autorise la position dans les réglages du navigateur.'},{enableHighAccuracy:true,timeout:15000,maximumAge:10000})};
 $('load').onclick=()=>{const bounds=L.latLngBounds(MISSION_OBJECTIVES.map(o=>[o.lat,o.lon]));map.fitBounds(bounds,{padding:[25,25]});};
 $('startMission').onclick=()=>{if(!selected)return;if(selected.kind!=='objective'){alert('Sélectionne un objectif photo identifié sur la carte.');return;}$('missionPanel').classList.remove('hidden');$('missionTarget').textContent=selected.icon+' '+selected.name+' · zone de '+selected.radius+' m';$('missionClue').innerHTML='<b>Objectif :</b> '+selected.clue+'<br><b>Récompense :</b> +'+selected.xp+' XP et +'+selected.coins+' Couronnes<br><b>Photo de référence :</b> <a href="'+selected.source+'" target="_blank" rel="noopener">consulter la fiche du lieu</a>'; $('photo').value='';pendingPhoto=null;$('preview').style.display='none';$('claim').disabled=true;$('claim').textContent='Valider la photo et conquérir';document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.tab==='map'));$('missionPanel').scrollIntoView({behavior:'smooth',block:'start'});};
 let photoGeo=null;
@@ -2277,6 +2276,7 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));
  b.classList.add('active');
  const t=b.dataset.tab;
+ document.body.classList.toggle('cc-notmap',t!=='map'&&t!=='mission');
  ['missionPanel','bannerPanel','characterPanel','shopPanel','clanPanel','activityPanel','leaderboardPanel'].forEach(id=>$(id).classList.add('hidden'));
  if(t==='mission'){$('missionPanel').classList.remove('hidden');$('missionPanel').scrollIntoView({behavior:'smooth',block:'start'});}
  else if(t==='hero'){$('characterPanel').parentNode.insertBefore($('characterPanel'),$('bannerPanel'));$('characterPanel').classList.remove('hidden');$('bannerPanel').classList.remove('hidden');renderCharacter();renderBanner();$('characterPanel').scrollIntoView({behavior:'smooth',block:'start'});}
@@ -2666,5 +2666,12 @@ html body #characterAvatar[data-pet-level="3"] .hero-companion-slot{filter:drop-
 document.addEventListener('error',e=>{const m=e.target;if(m.tagName==='IMG'&&m.src.includes('commons.wikimedia.org'))m.replaceWith(Object.assign(document.createElement('div'),{className:'muted',textContent:'Photo indisponible'}))},true);
 </script>
 <style>#activityList{display:none!important}</style>
+<style>
+body.cc-notmap .mapwrap,body.cc-notmap #mapnote,body.cc-notmap .legend,body.cc-notmap .actions,body.cc-notmap #selectedPanel{display:none!important}
+.actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+.actions>button{height:72px!important;min-height:0!important;width:100%!important;margin:0!important;padding:6px 4px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:20px!important;line-height:1.1}
+.actions>button span{font-size:12.5px;font-weight:700}
+.actions>div{grid-column:1/-1}
+</style>
 </body>
 </html>
