@@ -1875,7 +1875,7 @@ async function api(method,path,opt={}){
   }
   rows.sort((a,b)=>(b.xp||0)-(a.xp||0)||(b.captures||0)-(a.captures||0));
   note.textContent=!rows.length?'Aucun point capturé pour le moment.':xp?'Classés par expérience, puis par captures.':'Classés par nombre de points détenus actuellement.';
-  box.replaceChildren(...rows.slice(0,100).map((p,i)=>{const d=document.createElement('div');d.className='activity';d.textContent=(i+1)+'. '+(r.ok&&r.data.emperor===p.pseudo?'👑 Empereur d’Alsace · ':'')+p.pseudo+' · '+(xp?(p.xp||0)+' XP · ':'')+(p.captures||0)+(xp?' capture':' point')+(p.captures>1?'s':'');return d}));
+  box.replaceChildren(...rows.slice(0,100).map((p,i)=>{const d=document.createElement('div');d.className='activity';d.textContent=(i+1)+'. '+(r.ok&&r.data.emperor===p.pseudo?'👑 Empereur d’Alsace · ':'')+p.pseudo+(p.title?' « '+p.title+' »':'')+' · '+(xp?(p.xp||0)+' XP · ':'')+(p.captures||0)+(xp?' capture':' point')+(p.captures>1?'s':'');return d}));
  }
  document.querySelector('[data-tab="leaderboard"]').addEventListener('click',load);
 })();
@@ -1923,6 +1923,27 @@ function ccExtras(){
   if(last+600000>now)lines.push('⏳ Ta prochaine capture dans '+fmt(last+600000-now));
   timer.textContent=lines.join('  ·  ');
  },1000);
+ // Boutique : titres, bouclier, auras, accessoires
+ const shelf=mk('div');shelf.id='ccShelf';document.getElementById('shopPanel').append(shelf);
+ const ccShop=async id=>{
+  if(!localStorage.getItem('cc_token'))return;
+  const q=await api(id?'POST':'GET','/extras',id?{body:{id}}:{});
+  if(!q.ok){if(id)alert(q.data.message||'Achat impossible.');return}
+  const st=q.data.state,av=document.getElementById('characterAvatar');
+  for(const k of ['aura','head','side','ground'])av.dataset[k]=st[k]||'';
+  if(id)applyMe(q.data.me,{appearance:false});
+  const names={title:'🏷️ Titres',shield:'🛡️ Série',aura:'🐾 Auras de compagnon',head:'🎩 Accessoires',side:'',ground:''};
+  shelf.replaceChildren();let last='';
+  for(const [i,type,label,price] of q.data.shop){
+   if(names[type]&&names[type]!==last){last=names[type];shelf.append(mk('h3',last))}
+   const has=type==='shield'?st.shield:st.owned.includes(i),on=st[type]===i;
+   const b=mk('button',label+' · '+(type==='shield'?(has?'en réserve':price+' 🪙'):on?'✅ porté (retirer)':has?'porter':price+' 🪙'),'btn'+(on?' gold':''),full);
+   b.onclick=()=>{if(!has&&!confirm('Acheter « '+label+' » pour '+price+' couronnes ?'))return;ccShop(i)};
+   shelf.append(b);
+  }
+ };
+ document.addEventListener('click',e=>{if(e.target.closest('[data-tab="shop"],[data-tab="hero"]'))ccShop()});
+ ccShop();
  // Signaler un lieu
  const rp=mk('button','⚠️ Signaler ce lieu','btn',full);document.getElementById('startMission').after(rp);
  rp.onclick=async()=>{
@@ -2683,6 +2704,22 @@ body.cc-notmap .mapwrap,body.cc-notmap #mapnote,body.cc-notmap .legend,body.cc-n
 .actions>button{height:72px!important;min-height:0!important;width:100%!important;margin:0!important;padding:6px 4px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:20px!important;line-height:1.1}
 .actions>button span{font-size:12.5px;font-weight:700}
 .actions>div{grid-column:1/-1}
+</style>
+<style>
+html body #characterAvatar{position:relative}
+html body #characterAvatar[data-aura="aura-fire"] .hero-companion-slot{filter:drop-shadow(0 0 10px #ff4d1f) drop-shadow(0 0 22px #ffb02e)}
+html body #characterAvatar[data-aura="aura-ice"] .hero-companion-slot{filter:drop-shadow(0 0 10px #8fe9ff) drop-shadow(0 0 22px #2b8cff)}
+html body #characterAvatar[data-aura="aura-star"] .hero-companion-slot{filter:drop-shadow(0 0 10px #d58bff) drop-shadow(0 0 22px #7b3dff)}
+html body #characterAvatar[data-head="crown"]::before,html body #characterAvatar[data-head="halo"]::before{position:absolute;left:50%;top:18px;transform:translateX(-50%);z-index:20;font-size:32px;line-height:1;content:"👑";pointer-events:none}
+html body #characterAvatar[data-head="halo"]::before{content:"";width:44px;height:12px;border:4px solid #ffe27a;border-radius:50%;top:26px;box-shadow:0 0 12px #ffd84a}
+html body #characterAvatar[data-side="flag"]::after{content:"🚩";position:absolute;left:14%;bottom:34px;font-size:64px;z-index:20;pointer-events:none}
+html body #characterAvatar[data-ground="glow"] .hero-stage{background-image:radial-gradient(ellipse 45% 9% at 50% 91%,rgba(255,211,90,.75),transparent 100%)!important}
+html body #characterAvatar:has(.companion-pet_phoenix)::before{left:34%}
+</style>
+<style>
+html body #characterAvatar[data-head="crown"]::before{left:0!important;right:0!important;width:auto!important;height:auto!important;margin:0!important;transform:none!important;translate:none!important;text-align:center;top:16px!important;background:none!important;border:0!important}
+html body #characterAvatar[data-head="halo"]::before{left:0!important;right:0!important;margin:0 auto!important;transform:none!important;translate:none!important;top:26px!important;height:12px!important;width:44px!important}
+html body #characterAvatar:has(.companion-pet_phoenix)::before{translate:-16% 0!important}
 </style>
 </body>
 </html>
