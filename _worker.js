@@ -137,7 +137,8 @@ async function api(req,db,path){
  }
  if(path==='/points'&&m==='GET'){
   const {results}=await db.prepare('SELECT t.*,p.pseudo,p.gender,p.banner,p.equipped,p.extras FROM points t JOIN players p ON p.id=t.owner').all();
-  return json(200,{now,points:results.map(r=>({objective:r.objective,capturedAt:r.captured_at,protectedUntil:r.protected_until,owner:{pseudo:r.pseudo,gender:r.gender,armor:parse(r.extras,{}).armor||null,banner:clean(parse(r.banner,null)),pet:parse(r.equipped,{}).Compagnon||null}}))});
+  const titles={};for(const r of (await db.prepare('SELECT pseudo,extras FROM players').all()).results){const x=SHOP.find(y=>y[0]===parse(r.extras,{}).title);if(x)titles[r.pseudo.toLowerCase()]=x[2]}
+  return json(200,{now,titles,points:results.map(r=>({objective:r.objective,capturedAt:r.captured_at,protectedUntil:r.protected_until,owner:{pseudo:r.pseudo,gender:r.gender,armor:parse(r.extras,{}).armor||null,banner:clean(parse(r.banner,null)),pet:parse(r.equipped,{}).Compagnon||null}}))});
  }
  if(path==='/leaderboard'&&m==='GET'){
   const {results}=await db.prepare('SELECT p.pseudo,p.xp,p.extras,COUNT(c.player) AS captures FROM players p LEFT JOIN captures c ON c.player=p.id GROUP BY p.id ORDER BY p.xp DESC,captures DESC LIMIT 100').all();
