@@ -28,10 +28,13 @@ async function setup(db){
  try{await db.prepare('ALTER TABLE players ADD COLUMN recovery TEXT').run()}catch(e){}
  await db.prepare('CREATE TABLE IF NOT EXISTS reports(player TEXT,objective TEXT,reason TEXT,at INTEGER,PRIMARY KEY(player,objective))').run();
  try{await db.prepare("ALTER TABLE players ADD COLUMN extras TEXT DEFAULT '{}'").run()}catch(e){}
+ await db.batch(['CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY AUTOINCREMENT,sender TEXT,recipient TEXT,body TEXT,at INTEGER,seen INTEGER DEFAULT 0)','CREATE TABLE IF NOT EXISTS blocks(player TEXT,blocked TEXT,PRIMARY KEY(player,blocked))'].map(q=>db.prepare(q)));
  ready=true;
 }
 const day=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris'}).format(t);
 const BONUS=[5,10,15,20,25,30,40];
+// étendard : seuls des textes sans code sont renvoyés aux autres joueurs
+const clean=b=>{if(!b||typeof b!=='object')return null;const o={};for(const k of ['shape','symbol','primary','secondary','pattern','trim','ornament','initials','clan','motto']){if(typeof b[k]!=='string')continue;const v=b[k].replace(/[<>"'`&\\]/g,'').slice(0,40);if((k==='primary'||k==='secondary')&&!/^#[0-9a-fA-F]{6}$/.test(v))continue;o[k]=v}return o};
 const parse=(s,d)=>{try{return JSON.parse(s)??d}catch(e){return d}};
 const pub=p=>({id:p.id,pseudo:p.pseudo,xp:p.xp,coins:p.coins,gender:p.gender,banner:parse(p.banner,null),equipped:parse(p.equipped,{}),inventory:parse(p.inventory,[])});
 const byId=(db,id)=>db.prepare('SELECT * FROM players WHERE id=?').bind(id).first();
@@ -93,7 +96,7 @@ async function journal(db,me,now){
  const news=(await db.prepare('SELECT message,at FROM events WHERE player=? AND seen=0 ORDER BY at DESC LIMIT 10').bind(me.id).all()).results;
  if(news.length)await db.prepare('UPDATE events SET seen=1 WHERE player=? AND at<=?').bind(me.id,news[0].at).run();
  const alive=me.streak_day===day(now)||me.streak_day===day(now-86400000)||(parse(me.extras,{}).shield&&me.streak_day===day(now-172800000));
- return {emperor:await emperor(db),sections:await sections(db,me,now),streak:alive?me.streak:0,today:me.streak_day===day(now),badges,pets:parse(me.pets,{}),news};
+ return {unread:(await db.prepare('SELECT COUNT(*) AS n FROM messages WHERE recipient=? AND seen=0').bind(me.id).first()).n,emperor:await emperor(db),sections:await sections(db,me,now),streak:alive?me.streak:0,today:me.streak_day===day(now),badges,pets:parse(me.pets,{}),news};
 }
 async function api(req,db,path){
  const m=req.method,now=Date.now();
@@ -133,7 +136,7 @@ async function api(req,db,path){
  }
  if(path==='/points'&&m==='GET'){
   const {results}=await db.prepare('SELECT t.*,p.pseudo,p.gender,p.banner,p.equipped FROM points t JOIN players p ON p.id=t.owner').all();
-  return json(200,{now,points:results.map(r=>({objective:r.objective,capturedAt:r.captured_at,protectedUntil:r.protected_until,owner:{pseudo:r.pseudo,gender:r.gender,banner:parse(r.banner,null),pet:parse(r.equipped,{}).Compagnon||null}}))});
+  return json(200,{now,points:results.map(r=>({objective:r.objective,capturedAt:r.captured_at,protectedUntil:r.protected_until,owner:{pseudo:r.pseudo,gender:r.gender,banner:clean(parse(r.banner,null)),pet:parse(r.equipped,{}).Compagnon||null}}))});
  }
  if(path==='/leaderboard'&&m==='GET'){
   const {results}=await db.prepare('SELECT p.pseudo,p.xp,p.extras,COUNT(c.player) AS captures FROM players p LEFT JOIN captures c ON c.player=p.id GROUP BY p.id ORDER BY p.xp DESC,captures DESC LIMIT 100').all();
@@ -201,6 +204,34 @@ async function api(req,db,path){
   }
   const now2=await byId(db,me.id),e=parse(now2.extras,{});
   return json(200,{shop:SHOP,state:{...e,owned:e.owned||[]},me:pub(now2)});
+ }
+ if(path==='/profile'&&m==='GET'){
+  const p=await byId(db,String(new URL(req.url).searchParams.get('pseudo')||'').toLowerCase());
+  if(!p)return fail(404,'NO_PLAYER','Joueur introuvable.');
+  const held=(await db.prepare('SELECT COUNT(*) AS n FROM points WHERE owner=?').bind(p.id).first()).n;
+  const caps=(await db.prepare('SELECT COUNT(*) AS n FROM captures WHERE player=?').bind(p.id).first()).n;
+  const blocked=!!await db.prepare('SELECT 1 AS x FROM blocks WHERE player=? AND blocked=?').bind(me.id,p.id).first();
+  return json(200,{pseudo:p.pseudo,xp:p.xp,gender:p.gender,banner:clean(parse(p.banner,null)),pet:parse(p.equipped,{}).Compagnon||null,title:(SHOP.find(x=>x[0]===parse(p.extras,{}).title)||[])[2]||null,held,captures:caps,emperor:await emperor(db)===p.pseudo,blocked,self:p.id===me.id});
+ }
+ if(path==='/messages'&&m==='GET'){
+  const {results}=await db.prepare('SELECT x.id,x.body,x.at,x.seen,x.recipient=?1 AS received,a.pseudo AS sender,b.pseudo AS recipient FROM messages x JOIN players a ON a.id=x.sender JOIN players b ON b.id=x.recipient WHERE x.sender=?1 OR x.recipient=?1 ORDER BY x.id DESC LIMIT 60').bind(me.id).all();
+  await db.prepare('UPDATE messages SET seen=1 WHERE recipient=? AND id<=?').bind(me.id,results[0]?results[0].id:0).run();
+  return json(200,{messages:results});
+ }
+ if(path==='/messages'&&m==='POST'){
+  const b=await req.json().catch(()=>({})),text=String(b.body||'').trim().slice(0,300),to=await byId(db,String(b.to||'').toLowerCase());
+  if(!to||to.id===me.id)return fail(404,'NO_PLAYER','Joueur introuvable.');
+  if(!text)return fail(400,'EMPTY','La missive est vide.');
+  if(await db.prepare('SELECT 1 AS x FROM blocks WHERE (player=?1 AND blocked=?2) OR (player=?2 AND blocked=?1)').bind(me.id,to.id).first())return fail(403,'BLOCKED','Impossible d’écrire à ce joueur.');
+  if((await db.prepare('SELECT COUNT(*) AS n FROM messages WHERE sender=? AND at>?').bind(me.id,now-60*MIN).first()).n>=20)return fail(429,'TOO_MANY','Trop de missives. Réessaie plus tard.');
+  await db.prepare('INSERT INTO messages(sender,recipient,body,at) VALUES(?,?,?,?)').bind(me.id,to.id,text,now).run();
+  return json(200,{ok:true});
+ }
+ if(path==='/block'&&m==='POST'){
+  const b=await req.json().catch(()=>({})),p=await byId(db,String(b.pseudo||'').toLowerCase());
+  if(!p||p.id===me.id)return fail(404,'NO_PLAYER','Joueur introuvable.');
+  const q=b.block?'INSERT OR IGNORE INTO blocks VALUES(?,?)':'DELETE FROM blocks WHERE player=? AND blocked=?';
+  await db.prepare(q).bind(me.id,p.id).run();return json(200,{ok:true});
  }
  if(path==='/wall'&&m==='POST'){
   const {objective}=await req.json().catch(()=>({}));

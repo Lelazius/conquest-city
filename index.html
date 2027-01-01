@@ -990,6 +990,7 @@ main{padding-bottom:calc(115px + env(safe-area-inset-bottom))!important}
 </div>
 <div id="equipmentList" style="display:grid;gap:9px;margin-top:8px"></div>
 </section>
+<section class="panel hidden" id="mailPanel"><h2>✉️ Missives</h2><p class="muted">Touche un joueur dans le Classement pour lui écrire.</p><div id="ccMail"></div></section>
 <section class="panel hidden" id="clanPanel">
 <h2>🏰 Les clans</h2>
 <p class="muted">Rassemble des joueurs sous une même bannière, partagez vos conquêtes et disputez-vous la domination de l’Alsace.</p>
@@ -1251,7 +1252,7 @@ main{padding-bottom:calc(115px + env(safe-area-inset-bottom))!important}
 })();
 </script>
 
-<nav class="tabs"><button class="active" data-tab="map"><span class="ic">🗺️</span><span>Carte</span></button><button data-tab="hero"><span class="ic">🛡️</span><span>Héros</span></button><button data-tab="shop"><span class="ic">🛒</span><span>Boutique</span></button><button data-tab="clan"><span class="ic">🏰</span><span>Clan</span></button><button data-tab="leaderboard"><span class="ic">🏅</span><span>Classement</span></button><button data-tab="activity"><span class="ic">📜</span><span>Quêtes</span></button></nav>
+<nav class="tabs"><button class="active" data-tab="map"><span class="ic">🗺️</span><span>Carte</span></button><button data-tab="hero"><span class="ic">🛡️</span><span>Héros</span></button><button data-tab="shop"><span class="ic">🛒</span><span>Boutique</span></button><button data-tab="mail"><span class="ic">✉️</span><span>Missives</span></button><button data-tab="leaderboard"><span class="ic">🏅</span><span>Classement</span></button><button data-tab="activity"><span class="ic">📜</span><span>Quêtes</span></button></nav>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
 <script>
 (()=>{
@@ -1877,12 +1878,12 @@ async function api(method,path,opt={}){
   }
   rows.sort((a,b)=>(b.xp||0)-(a.xp||0)||(b.captures||0)-(a.captures||0));
   note.textContent=!rows.length?'Aucun point capturé pour le moment.':xp?'Classés par expérience, puis par captures.':'Classés par nombre de points détenus actuellement.';
-  box.replaceChildren(...rows.slice(0,100).map((p,i)=>{const d=document.createElement('div');d.className='activity';d.textContent=(i+1)+'. '+(r.ok&&r.data.emperor===p.pseudo?'👑 Empereur d’Alsace · ':'')+p.pseudo+(p.title?' « '+p.title+' »':'')+' · '+(xp?(p.xp||0)+' XP · ':'')+(p.captures||0)+(xp?' capture':' point')+(p.captures>1?'s':'');return d}));
+  box.replaceChildren(...rows.slice(0,100).map((p,i)=>{const d=document.createElement('div');d.className='activity';d.style.cursor='pointer';d.onclick=()=>ccProfile(p.pseudo);d.textContent=(i+1)+'. '+(r.ok&&r.data.emperor===p.pseudo?'👑 Empereur d’Alsace · ':'')+p.pseudo+(p.title?' « '+p.title+' »':'')+' · '+(xp?(p.xp||0)+' XP · ':'')+(p.captures||0)+(xp?' capture':' point')+(p.captures>1?'s':'');return d}));
  }
  document.querySelector('[data-tab="leaderboard"]').addEventListener('click',load);
 })();
 async function ccJournal(){
- if(!srvToken())return; const r=await api('GET','/journal'); if(!r.ok)return; const j=r.data;window.ccEmperor=j.emperor;
+ if(!srvToken())return; const r=await api('GET','/journal'); if(!r.ok)return; const j=r.data;ccBadge(j.unread||0);window.ccEmperor=j.emperor;
  const he=document.getElementById('heroEmperorValue');
  for(const e of [he,document.getElementById('emperor')])if(e)e.textContent=j.emperor?j.emperor+' est Empereur d’Alsace.':'Le trône est vacant : sois seul en tête pour le prendre.';
  const el=(tag,txt,css)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;if(css)e.style.cssText=css;return e};
@@ -1987,6 +1988,42 @@ function ccExtras(){
  }
 }
 document.addEventListener('DOMContentLoaded',ccExtras);
+const ccEl=(tag,txt,cls,css)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;if(cls)e.className=cls;if(css)e.style.cssText=css;if(tag==='button')e.type='button';return e};
+async function ccProfile(pseudo){
+ const q=await api('GET','/profile?pseudo='+encodeURIComponent(pseudo));if(!q.ok){alert(q.data.message||'Profil indisponible.');return}
+ const p=q.data,wide='width:100%;margin-top:8px';
+ document.getElementById('ccProfile')?.remove();
+ const back=ccEl('div','','','position:fixed;inset:0;z-index:98000;background:rgba(3,8,18,.85);overflow:auto;padding:calc(24px + env(safe-area-inset-top)) 16px 24px');back.id='ccProfile';
+ const card=ccEl('div','','panel','max-width:420px;margin:0 auto;text-align:center');back.append(card);
+ const flag=ccEl('div','','','width:140px;margin:0 auto');flag.innerHTML=flagSvg(Object.assign({},defaultBanner,p.banner||{}));
+ const pet=(GEAR.find(g=>g.id===p.pet)||{}).name;
+ card.append(ccEl('h2',(p.emperor?'👑 ':'')+p.pseudo),ccEl('p',p.emperor?'Empereur d’Alsace':p.title?'« '+p.title+' »':'Sans titre','muted'),flag);
+ if(p.banner&&p.banner.motto)card.append(ccEl('p','« '+p.banner.motto+' »','muted'));
+ card.append(ccEl('p',p.xp+' XP · '+p.held+' point(s) détenu(s) · '+p.captures+' capture(s)'),ccEl('p',pet?'🐾 '+pet:'Aucun compagnon','muted'));
+ if(!p.self){
+  if(!p.blocked){
+   const area=ccEl('textarea','','','width:100%;min-height:80px;margin-top:8px');area.maxLength=300;area.placeholder='Ta missive (300 caractères max.)';
+   const send=ccEl('button','✉️ Envoyer la missive','btn gold',wide);
+   send.onclick=async()=>{if(!area.value.trim())return;send.disabled=true;const r=await api('POST','/messages',{body:{to:p.pseudo,body:area.value}});send.disabled=false;if(r.ok){area.value='';alert('Missive envoyée.')}else alert(r.data.message||'Envoi impossible.')};
+   card.append(area,send);
+  }
+  const block=ccEl('button',p.blocked?'Débloquer ce joueur':'🚫 Bloquer ce joueur','btn',wide);
+  block.onclick=async()=>{if(!p.blocked&&!confirm('Bloquer '+p.pseudo+' ? Vous ne pourrez plus vous écrire.'))return;await api('POST','/block',{body:{pseudo:p.pseudo,block:!p.blocked}});ccProfile(p.pseudo)};
+  card.append(block);
+ }
+ const close=ccEl('button','Fermer','btn',wide);close.onclick=()=>back.remove();card.append(close);document.body.append(back);
+}
+async function ccMail(){
+ const box=document.getElementById('ccMail'),q=await api('GET','/messages');
+ if(!q.ok){box.textContent='Missives indisponibles pour le moment.';return}
+ ccBadge(0);
+ box.replaceChildren(...(q.data.messages.length?q.data.messages.map(x=>{
+  const other=x.received?x.sender:x.recipient,d=ccEl('div','','activity');
+  const head=ccEl('button',(x.received?(x.seen?'📨 De ':'🔴 De '):'📤 À ')+other+' · '+new Date(x.at).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),'btn','width:100%;margin-bottom:6px');
+  head.onclick=()=>ccProfile(other);d.append(head,ccEl('div',x.body,'','white-space:pre-wrap;overflow-wrap:anywhere'));return d;
+ }):[ccEl('p','Aucune missive.','muted')]));
+}
+function ccBadge(n){const e=document.querySelector('[data-tab="mail"] span:last-child');if(e)e.textContent=n?'Missives ('+n+')':'Missives'}
 function applyMe(me,{appearance=true,profile=false}={}){
  srvApplying=true;
  try{
@@ -2317,9 +2354,10 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
  b.classList.add('active');
  const t=b.dataset.tab;
  document.body.classList.toggle('cc-notmap',t!=='map'&&t!=='mission');
- ['missionPanel','bannerPanel','characterPanel','shopPanel','clanPanel','activityPanel','leaderboardPanel'].forEach(id=>$(id).classList.add('hidden'));
+ ['missionPanel','bannerPanel','characterPanel','shopPanel','clanPanel','activityPanel','leaderboardPanel','mailPanel'].forEach(id=>$(id).classList.add('hidden'));
  if(t==='mission'){$('missionPanel').classList.remove('hidden');$('missionPanel').scrollIntoView({behavior:'smooth',block:'start'});}
  else if(t==='hero'){$('characterPanel').parentNode.insertBefore($('characterPanel'),$('bannerPanel'));$('characterPanel').classList.remove('hidden');$('bannerPanel').classList.remove('hidden');renderCharacter();renderBanner();$('characterPanel').scrollIntoView({behavior:'smooth',block:'start'});}
+ else if(t==='mail'){$('mailPanel').classList.remove('hidden');ccMail();$('mailPanel').scrollIntoView({behavior:'smooth',block:'start'});}
  else if(t==='clan'){$('clanPanel').classList.remove('hidden');$('clanPanel').scrollIntoView({behavior:'smooth',block:'start'});}
  else if(t==='shop'){$('shopPanel').classList.remove('hidden');renderShop();$('shopPanel').scrollIntoView({behavior:'smooth',block:'start'});}
  else if(t==='leaderboard'){$('leaderboardPanel').classList.remove('hidden');renderStats();$('leaderboardPanel').scrollIntoView({behavior:'smooth',block:'start'});}
