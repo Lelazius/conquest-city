@@ -1358,6 +1358,7 @@ const GEAR=[
 {"id": "pet_dragon_ancient", "name": "Dragon Ancien", "emoji": "🐉", "slot": "Compagnon", "category": "Compagnons", "xp": 30000, "rank": "Demi-dieu", "cost": 1200, "rarity": "Légendaire", "description": "Un dragon majestueux, compagnon ultime."},
  {id:'pet_spectral_wolf',name:'Loup Spectral',emoji:'🐺',slot:'Compagnon',category:'Compagnons',xp:5300,rank:'Titan',cost:680,rarity:'Épique',description:'Un loup mystique aux marques bleutées, gardien des ombres.'}
 ];
+function ccRankLine(){const e=document.getElementById('characterRank');if(!e||!window.ccRankName)return;const t=titleOf(localStorage.getItem('cc_pseudo')||(state.profile&&state.profile.pseudo)||'');e.textContent=(t?'« '+t+' » · ':'')+window.ccRankName}
 function renderStats(){
  const xp=Number(state.xp)||0;
  $('xp').textContent=xp+' XP';
@@ -1380,6 +1381,7 @@ function renderStats(){
  const n=(state.owned||[]).length;
  $('emperor').textContent=window.ccEmperor?ttl(window.ccEmperor)+' est Empereur d’Alsace.':'Le trône est vacant : sois seul en tête pour le prendre.';
  if($('heroRankValue'))$('heroRankValue').textContent=current.name;
+ window.ccRankName=current.name;ccRankLine();
  if($('heroLevelValue'))$('heroLevelValue').textContent='Niveau '+(idx+1);
  if($('heroXpValue'))$('heroXpValue').textContent=xp+' XP';
  if($('heroCaptureValue'))$('heroCaptureValue').textContent=n;
@@ -2021,8 +2023,9 @@ async function ccProfile(pseudo){
  const card=ccEl('div','','panel','max-width:420px;margin:0 auto;text-align:center');back.append(card);
  const flag=ccEl('div','','','width:140px;margin:0 auto');flag.innerHTML=flagSvg(Object.assign({},defaultBanner,p.banner||{}));
  const pet=(GEAR.find(g=>g.id===p.pet)||{}).name;
- const hero=ccEl('img','','','height:220px;display:block;margin:0 auto 8px');hero.src=heroImg(p.gender==='femme'?'femme':'homme',p.armor);hero.alt='';
- card.append(ccEl('h2',(p.emperor?'👑 ':'')+p.pseudo),ccEl('p',p.emperor?'Empereur d’Alsace':p.title?'« '+p.title+' »':'Sans titre','muted'),hero,flag);
+ const scene=ccEl('div','','','display:flex;justify-content:center;align-items:flex-end;margin:0 auto 8px'),hero=ccEl('img','','','height:220px;display:block');hero.src=heroImg(p.gender==='femme'?'femme':'homme',p.armor);hero.alt='';scene.append(hero);
+ if(p.pet&&COMPANION_IMAGES[p.pet]){const mate=ccEl('img','','','display:block;margin-left:-24px;height:'+Math.round(220*Math.max(.5,Math.min(1,PET_HEIGHT_RATIO[p.pet]||.6)))+'px;max-width:55%;object-fit:contain;object-position:bottom');mate.src=COMPANION_IMAGES[p.pet];mate.alt=pet||'';scene.append(mate)}
+ card.append(ccEl('h2',(p.emperor?'👑 ':'')+p.pseudo),ccEl('p',p.emperor?'Empereur d’Alsace':p.title?'« '+p.title+' »':'Sans titre','muted'),scene,flag);
  if(p.banner&&p.banner.motto)card.append(ccEl('p','« '+p.banner.motto+' »','muted'));
  card.append(ccEl('p',p.xp+' XP · '+p.held+' point(s) détenu(s) · '+p.captures+' capture(s)'),ccEl('p',pet?'🐾 '+pet:'Aucun compagnon','muted'));
  if(!p.self){
@@ -2094,7 +2097,7 @@ const selObjId=()=>selected&&selected.kind==='objective'?String(selected.id).rep
 async function loadPoints(){
  const r=await api('GET','/points');if(!r.ok)return;
  srvSkew=r.data.now-Date.now();serverPoints={};r.data.points.forEach(p=>{serverPoints[p.objective]=p});
- window.ccTitles=r.data.titles||{};try{localStorage.setItem('cc_titles',JSON.stringify(window.ccTitles))}catch(e){}
+ window.ccTitles=r.data.titles||{};ccRankLine();try{localStorage.setItem('cc_titles',JSON.stringify(window.ccTitles))}catch(e){}
  rebuildOwned();renderStats();drawObjectives(selObjId());ccJournal();
  const o=selObjId()&&MISSION_OBJECTIVES.find(x=>x.id===selObjId());if(o)applyObjectiveState(o);
 }
